@@ -5,8 +5,9 @@
 A NeoForge 1.21.1 mod that makes the **Luck** attribute actually do something. Better Luck is based on
 [Useful Luck](https://www.curseforge.com/minecraft/mc-mods/useful-luck) by azukaar (MIT). It keeps Useful Luck's
 extra loot rolls and adds luck support for **Overgeared**, **Locks Reforged**, **MineVegas Casino**, **Cobblemon**,
-**Farmer's Delight**, **Bountiful**, **Curios** and **Accessories**. It also makes luck help at the enchanting table
-and shows your luck on screen.
+**Farmer's Delight**, **Bountiful**, **Kingdoms: Villager Retaliation**, **Iron's Spells 'n Spellbooks**, **Relics**,
+**Curios** and **Accessories**. Luck also helps at the enchanting table, in archaeology, with trial spawners and with
+villager prices, and your luck is shown on screen.
 
 Anything that changes your luck counts: Luck and Bad Luck potions, gear and other mods.
 
@@ -211,8 +212,8 @@ the archaeology, trial spawner, enchanting table and villager discount hooks. It
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.168 or newer.
-- Optional: Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Curios,
-  Accessories. None of them are needed.
+- Optional: Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms:
+  Villager Retaliation, Iron's Spells 'n Spellbooks, Relics, Curios, Accessories. None of them are needed.
 - Don't install it alongside Useful Luck. Better Luck already does everything Useful Luck does.
 
 ## Credits and license
@@ -220,9 +221,9 @@ the archaeology, trial spawner, enchanting table and villager discount hooks. It
 - Based on Useful Luck by azukaar, MIT License.
 - The clover icon is `clover-fill` from [Keyline Icons](https://github.com/keyline-icons/keyline-icons), MIT License
   (notice in [LICENSE-keyline-icons.txt](src/main/resources/LICENSE-keyline-icons.txt)), recoloured with a green gradient.
-- Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Curios and Accessories belong
-  to their authors. Better Luck includes no code from them; it
-  only hooks into them when they're installed.
+- Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms: Villager
+  Retaliation, Iron's Spells 'n Spellbooks, Relics, Curios, Accessories and the other mods named here belong to their
+  authors. Better Luck includes no code from them; it only hooks into them when they're installed.
 - Better Luck is MIT licensed. See [LICENCE](LICENCE).
 
 ## Building
