@@ -11,13 +11,15 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 
 public final class AetherLuck
 {
-    private static final ThreadLocal<Player> SHEARER = new ThreadLocal<>();
+    private static final ThreadLocal<Use> SHEARER = new ThreadLocal<>();
+
+    private record Use(Player player, long time) {}
 
     private AetherLuck() {}
 
     public static void startShearing(Player player)
     {
-        SHEARER.set(player);
+        SHEARER.set(new Use(player, player.level().getGameTime()));
     }
 
     public static void stopShearing()
@@ -28,7 +30,15 @@ public final class AetherLuck
     @Nullable
     public static Player shearer()
     {
-        return SHEARER.get();
+        Use use = SHEARER.get();
+        if (use == null)
+            return null;
+        if (use.player().level().getGameTime() != use.time())
+        {
+            SHEARER.remove();
+            return null;
+        }
+        return use.player();
     }
 
     @Nullable

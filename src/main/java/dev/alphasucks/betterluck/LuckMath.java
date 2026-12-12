@@ -98,7 +98,12 @@ public final class LuckMath
 
     public static void debug(String message, Object... args)
     {
-        if (ready() && BLConfig.DEBUG_LOG.get())
+        if (debugOn())
             BetterLuck.LOGGER.info("[luck] " + message, args);
+    }
+
+    public static boolean debugOn()
+    {
+        return ready() && BLConfig.DEBUG_LOG.get();
     }
 }

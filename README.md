@@ -37,7 +37,7 @@ has its own bonus (below).
 
 A beaten trial spawner throws out one reward for each player who fought. Each reward now uses that player's luck,
 in vanilla trial chambers and in any mod's trial spawners (Moog's Mineshafts, Sunken Spires and others). Extra rolls
-never add trial keys or ominous trial keys, so vaults stay as they are.
+never add trial keys or ominous trial keys, and vault rewards don't get extra rolls, so vaults stay as they are.
 
 Bosses (mobs in the shared `c:bosses` tag: the Wither, L_Ender's Cataclysm's and The Twilight Forest's bosses, and
 other mods' that use the tag) still get extra rolls of stackable drops like ingots, scales and materials, but never a
@@ -164,7 +164,7 @@ rolls never add a Decrepit Key, which opens a Citadel vault.
 
 When you reroll a relic's ability stats, your luck counts as extra relic luck for that reroll: +2 per luck, up to +20
 (relic luck goes from 0 to 100 and makes better rolls likelier). The relic keeps its own relic luck as Relics sets it;
-yours only counts while you reroll.
+yours only counts while you reroll. A reroll still costs the experience Relics shows.
 
 ## Tensura: Reincarnated
 

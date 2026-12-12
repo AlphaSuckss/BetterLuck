@@ -10,6 +10,7 @@ import dev.alphasucks.betterluck.LuckMath;
 import dev.alphasucks.betterluck.config.BLConfig;
 import it.hurts.sskirillss.relics.items.relics.base.IRelicItem;
 import it.hurts.sskirillss.relics.network.packets.leveling.PacketRelicTweak;
+import it.hurts.sskirillss.relics.utils.EntityUtils;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -27,15 +28,31 @@ public abstract class RelicRerollMixin
         if (bonus == 0)
             return original.call(relic, player, stack, ability);
 
+        // A reroll the player can't pay for (or that isn't allowed) fails exactly as it would without Better Luck.
+        if (!relic.mayPlayerReroll(player, stack, ability))
+            return original.call(relic, player, stack, ability);
+
         int max = relic.getMaxLuck();
         int before = relic.getRelicLuck(stack);
-        int applied = Math.clamp(before + bonus, 0, max) - before;
+        int realCost = relic.getRerollPlayerExperienceCost(stack, ability);
+        int target = Math.clamp(before + bonus, 0, max);
+        relic.setRelicLuck(stack, target);
+        if (target > before)
+        {
+            // Relics checks the raised price; keep the boost within what the player can pay for right now.
+            long total = EntityUtils.getPlayerTotalExperience(player);
+            while (target > before && relic.getRerollPlayerExperienceCost(stack, ability) > total)
+                relic.setRelicLuck(stack, --target);
+        }
+        int applied = target - before;
+        int boostedCost = relic.getRerollPlayerExperienceCost(stack, ability);
         int qualityBefore = relic.getAbilityQuality(stack, ability);
-        relic.setRelicLuck(stack, before + applied);
         boolean rerolled = false;
         try
         {
             rerolled = original.call(relic, player, stack, ability);
+            if (rerolled && boostedCost != realCost)
+                player.giveExperiencePoints(boostedCost - realCost);
             return rerolled;
         }
         finally

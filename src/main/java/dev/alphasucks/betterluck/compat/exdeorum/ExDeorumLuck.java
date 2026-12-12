@@ -11,13 +11,15 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 
 public final class ExDeorumLuck
 {
-    private static final ThreadLocal<Player> SIFTER = new ThreadLocal<>();
+    private static final ThreadLocal<Use> SIFTER = new ThreadLocal<>();
+
+    private record Use(Player player, long time) {}
 
     private ExDeorumLuck() {}
 
     public static void startSifting(Player player)
     {
-        SIFTER.set(player);
+        SIFTER.set(new Use(player, player.level().getGameTime()));
     }
 
     public static void stopSifting()
@@ -28,7 +30,15 @@ public final class ExDeorumLuck
     @Nullable
     public static Player sifter()
     {
-        return SIFTER.get();
+        Use use = SIFTER.get();
+        if (use == null)
+            return null;
+        if (use.player().level().getGameTime() != use.time())
+        {
+            SIFTER.remove();
+            return null;
+        }
+        return use.player();
     }
 
     @Nullable

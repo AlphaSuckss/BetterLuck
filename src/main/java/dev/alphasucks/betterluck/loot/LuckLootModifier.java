@@ -19,7 +19,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -28,6 +30,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 
@@ -85,14 +88,16 @@ public class LuckLootModifier extends LootModifier
             return generatedLoot;
         // A Villager Retaliation quest reward usually has no loot table id of its own: use the reward's id and table.
         QuestRewards.Quest quest = this.profile == BLConfig.QUESTS ? QuestRewards.current(context.getLevel()) : null;
+        if (quest != null && !isQuestRoll(quest, context.getQueriedLootTableId()))
+            return generatedLoot;
         ResourceLocation tableId = quest != null ? quest.id() : context.getQueriedLootTableId();
-        if (tableId == null || BLConfig.isTableBlacklisted(tableId) || context.getLevel().getServer() == null)
+        if (tableId == null || context.getLevel().getServer() == null)
             return generatedLoot;
 
         boolean spawner = this.profile == BLConfig.SPAWNERS;
         double luck = (spawner ? LuckMath.of(SpawnerRewards.current(context.getLevel()))
             : LuckMath.lootLuck(context, this.profile == BLConfig.FISHING)) - BLConfig.LOOT_LUCK_OFFSET.get();
-        if (luck <= 0)
+        if (luck <= 0 || BLConfig.isTableBlacklisted(tableId))
             return generatedLoot;
 
         int per = Math.max(1, this.per.orElseGet(this.profile.per::get));
@@ -109,7 +114,8 @@ public class LuckLootModifier extends LootModifier
             for (int i = 0; i < steps; i++)
                 if (random.nextFloat() < chance)
                     extra++;
-        LuckMath.debug("{} on {}: luck {} -> {} extra rolls", this.profileName, tableId, luck, extra);
+        if (LuckMath.debugOn())
+            LuckMath.debug("{} on {}: luck {} -> {} extra rolls", this.profileName, tableId, luck, extra);
         if (extra <= 0)
             return generatedLoot;
 
@@ -137,14 +143,16 @@ public class LuckLootModifier extends LootModifier
         for (int i = 0; i < extra; i++)
         {
             List<ItemStack> rolled = new ArrayList<>(Rerolls.roll(table, params, context));
-            rolled.removeIf(ItemStack::isEmpty);
+            // The blacklist also covers what the roll's tag entries and other mods' loot modifiers added.
+            rolled.removeIf(s -> s.isEmpty() || BLConfig.isBlacklisted(s.getItem()));
             if (spawner)
                 rolled.removeIf(s -> s.is(Items.TRIAL_KEY) || s.is(Items.OMINOUS_TRIAL_KEY));
             if (bossKill)
                 rolled.removeIf(s -> s.getMaxStackSize() == 1);
             List<ItemStack> picked = new ArrayList<>();
             for (int n = 0; n < extra && !rolled.isEmpty(); n++)
-                picked.add(rolled.remove(random.nextInt(rolled.size())));
+                // A copy, so merging never grows a stack another mod may still hold on to.
+                picked.add(rolled.remove(random.nextInt(rolled.size())).copy());
             mergeLoot(result, picked);
         }
 
@@ -156,14 +164,30 @@ public class LuckLootModifier extends LootModifier
         return splitOversized(result);
     }
 
+    private static boolean isQuestRoll(QuestRewards.Quest quest, ResourceLocation queried)
+    {
+        if (queried == null || LootTableIdCondition.UNKNOWN_LOOT_TABLE.equals(queried) || queried.equals(quest.id()))
+            return true;
+        return quest.table() != null && queried.equals(quest.table().getLootTableId());
+    }
+
+    private record Kind(Item item, Object stored, Object potion, Object instrument, Object stew)
+    {
+        static Kind of(ItemStack stack)
+        {
+            return new Kind(stack.getItem(), stack.get(DataComponents.STORED_ENCHANTMENTS), stack.get(DataComponents.POTION_CONTENTS),
+                stack.get(DataComponents.INSTRUMENT), stack.get(DataComponents.SUSPICIOUS_STEW_EFFECTS));
+        }
+    }
+
     private static void thin(ObjectArrayList<ItemStack> result, int saturation, RandomSource random)
     {
-        Map<String, List<Integer>> indices = new HashMap<>();
+        Map<Kind, List<Integer>> indices = new HashMap<>();
         for (int i = 0; i < result.size(); i++)
         {
             ItemStack stack = result.get(i);
             if (!stack.isStackable())
-                indices.computeIfAbsent(stack.getItem().getDescriptionId(), k -> new ArrayList<>()).add(i);
+                indices.computeIfAbsent(Kind.of(stack), k -> new ArrayList<>()).add(i);
         }
         int total = result.size();
         float base = total <= saturation * 1.25 ? 0.10f : total <= saturation * 2 ? 0.20f : 0.30f;

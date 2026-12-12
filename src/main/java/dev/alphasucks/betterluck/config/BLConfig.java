@@ -629,6 +629,7 @@ public final class BLConfig
     private static Set<Item> cachedItems = Set.of();
     private static List<? extends String> cachedTableSource;
     private static List<Pattern> cachedTables = List.of();
+    private static java.util.Map<ResourceLocation, Boolean> cachedTableResults = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static boolean isBlacklisted(Item item)
     {
@@ -653,12 +654,19 @@ public final class BLConfig
         if (src != cachedTableSource)
         {
             cachedTables = src.stream().map(Pattern::compile).toList();
+            cachedTableResults = new java.util.concurrent.ConcurrentHashMap<>();
             cachedTableSource = src;
         }
-        String id = table.toString();
-        for (Pattern p : cachedTables)
-            if (p.matcher(id).matches())
-                return true;
-        return false;
+        if (cachedTables.isEmpty())
+            return false;
+        // Each table id is matched once per config change.
+        List<Pattern> patterns = cachedTables;
+        return cachedTableResults.computeIfAbsent(table, id -> {
+            String s = id.toString();
+            for (Pattern p : patterns)
+                if (p.matcher(s).matches())
+                    return true;
+            return false;
+        });
     }
 }

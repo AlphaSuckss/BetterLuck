@@ -72,7 +72,8 @@ public final class BetterLuck
             initCompat("curios", "curios.CuriosCompat");
             initCompat("accessories", "accessories.AccessoriesCompat");
             // ManasCore's crit chance event (Tensura is built on ManasCore); under Tensura's startup switch.
-            initCompat("manascore_attribute", "tensura", "tensura.TensuraCrits");
+            if (ModList.get().isLoaded("tensura"))
+                initCompat("manascore_attribute", "tensura", "tensura.TensuraCrits");
         });
     }
 

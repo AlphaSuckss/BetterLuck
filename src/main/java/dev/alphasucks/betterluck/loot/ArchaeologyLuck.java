@@ -31,6 +31,11 @@ public final class ArchaeologyLuck
             return ItemStack.EMPTY;
         ObjectArrayList<ItemStack> items = table.getRandomItems(params);
         ItemStack bonus = items.isEmpty() ? ItemStack.EMPTY : items.getFirst();
+        if (BLConfig.isBlacklisted(bonus.getItem()))
+        {
+            LuckMath.debug("archaeology bonus find for {} skipped: {} is blacklisted", player.getScoreboardName(), bonus);
+            return ItemStack.EMPTY;
+        }
         if (bonus.getMaxStackSize() == 1 && ItemStack.isSameItem(bonus, find))
         {
             LuckMath.debug("archaeology bonus find for {} skipped: a second {}", player.getScoreboardName(), bonus);
