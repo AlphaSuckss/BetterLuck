@@ -140,6 +140,44 @@ public final class BLConfig
     public static final ModConfigSpec.DoubleValue IRONS_QUALITY_PER_LUCK;
     public static final ModConfigSpec.DoubleValue IRONS_QUALITY_MAX;
 
+    // ---------------------------------------------------------------- Tensura: Reincarnated
+    public static final ModConfigSpec.BooleanValue TENSURA_ENABLED;
+    public static final ModConfigSpec.BooleanValue TENSURA_ENGRAVINGS;
+    public static final ModConfigSpec.DoubleValue TENSURA_ENGRAVING_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TENSURA_ENGRAVING_MAX;
+    public static final ModConfigSpec.DoubleValue TENSURA_CURSE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TENSURA_CURSE_MAX;
+    public static final ModConfigSpec.BooleanValue TENSURA_SKILLS;
+    public static final ModConfigSpec.DoubleValue TENSURA_SKILL_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TENSURA_SKILL_MAX;
+    public static final ModConfigSpec.BooleanValue TENSURA_LEARNING;
+    public static final ModConfigSpec.DoubleValue TENSURA_LEARNING_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TENSURA_LEARNING_MAX;
+    public static final ModConfigSpec.BooleanValue TENSURA_SUMMONING;
+    public static final ModConfigSpec.DoubleValue TENSURA_SUMMON_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TENSURA_SUMMON_MAX;
+    public static final ModConfigSpec.BooleanValue TENSURA_REINCARNATION;
+    public static final ModConfigSpec.DoubleValue TENSURA_UNIQUE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TENSURA_UNIQUE_MAX;
+    public static final ModConfigSpec.BooleanValue TENSURA_SPIRITS;
+    public static final ModConfigSpec.DoubleValue TENSURA_SPIRIT_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TENSURA_SPIRIT_MAX;
+    public static final ModConfigSpec.BooleanValue TENSURA_CRITS;
+    public static final ModConfigSpec.DoubleValue TENSURA_CRIT_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TENSURA_CRIT_MAX;
+
+    // ---------------------------------------------------------------- Ice and Fire
+    public static final ModConfigSpec.BooleanValue IAF_ENABLED;
+    public static final ModConfigSpec.BooleanValue IAF_DRAGON_HARVEST;
+    public static final ModConfigSpec.DoubleValue IAF_DRAGON_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue IAF_DRAGON_MAX;
+    public static final ModConfigSpec.BooleanValue IAF_TROLL_WEAPON;
+    public static final ModConfigSpec.BooleanValue IAF_HIPPOCAMPUS;
+    public static final ModConfigSpec.BooleanValue IAF_COCKATRICE_EGGS;
+    public static final ModConfigSpec.BooleanValue IAF_PIXIES;
+    public static final ModConfigSpec.DoubleValue IAF_ROLL_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue IAF_ROLL_MAX;
+
     // ---------------------------------------------------------------- debug
     public static final ModConfigSpec.BooleanValue DEBUG_LOG;
 
@@ -217,7 +255,11 @@ public final class BLConfig
                 "twilightforest:lamp_of_cinders",
                 "twilightforest:mazebreaker_pickaxe",
                 // Opens a Citadel vault; the fire boss drops one for each player.
-                "irons_spellbooks:decrepit_key"
+                "irons_spellbooks:decrepit_key",
+                // One gorgon and one hydra per structure: their unique drops stay unique.
+                "iceandfire:gorgon_head",
+                "iceandfire:hydra_heart",
+                "iceandfire:hydra_skull"
             ), () -> "minecraft:stone", BLConfig::isResourceLocation);
         LOOT_BLACKLISTED_TABLES = b.comment("Loot tables (regular expressions on the table id) that never get extra rolls.",
                 "Example: \"^mvs:.*\" skips every table in the mvs namespace.")
@@ -390,6 +432,69 @@ public final class BLConfig
             .translation(KEY + "spellQualityPerLuck").defineInRange("spellQualityPerLuck", 0.02, 0.0, 1.0);
         IRONS_QUALITY_MAX = b.comment("Most quality luck can add (0.2 = +20%).")
             .translation(KEY + "spellQualityMax").defineInRange("spellQualityMax", 0.2, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Tensura: Reincarnated compat. Only does anything when Tensura is installed. Each part uses the luck of the",
+            "player doing it; bad luck works against them when negativeLuckPenalties is on.").translation(KEY + "tensura").push("tensura");
+        TENSURA_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        TENSURA_ENGRAVINGS = b.comment("Engravings your gear gains from EP: luck may raise the engraving's rarity a step and lowers the curse chance.")
+            .translation(KEY + "engravings").define("engravings", true);
+        TENSURA_ENGRAVING_PER_LUCK = b.comment("Chance per luck point that a new engraving's rarity goes up a step (common > uncommon > rare > epic).")
+            .translation(KEY + "engravingUpgradePerLuck").defineInRange("engravingUpgradePerLuck", 0.03, 0.0, 1.0);
+        TENSURA_ENGRAVING_MAX = b.comment("Highest rarity upgrade chance.").translation(KEY + "engravingUpgradeMax").defineInRange("engravingUpgradeMax", 0.3, 0.0, 1.0);
+        TENSURA_CURSE_PER_LUCK = b.comment("Share of the curse chance that luck takes away per luck point (0.05 = 5% of it).")
+            .translation(KEY + "curseReductionPerLuck").defineInRange("curseReductionPerLuck", 0.05, 0.0, 1.0);
+        TENSURA_CURSE_MAX = b.comment("Most of the curse chance luck can take away (0.5 = half).").translation(KEY + "curseReductionMax")
+            .defineInRange("curseReductionMax", 0.5, 0.0, 1.0);
+        TENSURA_SKILLS = b.comment("Skill chances: gaining a skill by predation (Predator, Gluttony) and copying one (Great Sage, Pride).")
+            .translation(KEY + "skillChances").define("skillChances", true);
+        TENSURA_SKILL_PER_LUCK = b.comment("Percentage points added to those chances per luck point.")
+            .translation(KEY + "skillChancePerLuck").defineInRange("skillChancePerLuck", 1.0, 0.0, 100.0);
+        TENSURA_SKILL_MAX = b.comment("Most percentage points luck can add.").translation(KEY + "skillChanceMax").defineInRange("skillChanceMax", 10.0, 0.0, 100.0);
+        TENSURA_LEARNING = b.comment("Learning: luck may roll learning progress twice and keep the better roll, and lowers the chance of the",
+            "penalty after a failed attempt.").translation(KEY + "learning").define("learning", true);
+        TENSURA_LEARNING_PER_LUCK = b.comment("Per luck point: the chance of the better-of-two roll, and the share of the penalty chance taken away.")
+            .translation(KEY + "learningPerLuck").defineInRange("learningPerLuck", 0.05, 0.0, 1.0);
+        TENSURA_LEARNING_MAX = b.comment("Highest value of both.").translation(KEY + "learningMax").defineInRange("learningMax", 0.5, 0.0, 1.0);
+        TENSURA_SUMMONING = b.comment("Summoning: Summon Daemon brings greater and arch daemons more often, Summon Otherworlder fails less.")
+            .translation(KEY + "summoning").define("summoning", true);
+        TENSURA_SUMMON_PER_LUCK = b.comment("Percentage points per luck point, added to the greater and arch daemon chances and taken off the",
+            "otherworlder fail chance.").translation(KEY + "summonPerLuck").defineInRange("summonPerLuck", 1.0, 0.0, 100.0);
+        TENSURA_SUMMON_MAX = b.comment("Most percentage points luck can move.").translation(KEY + "summonMax").defineInRange("summonMax", 10.0, 0.0, 100.0);
+        TENSURA_REINCARNATION = b.comment("Reincarnation: luck adds to the chance of a bonus unique skill.").translation(KEY + "reincarnation")
+            .define("reincarnation", true);
+        TENSURA_UNIQUE_PER_LUCK = b.comment("Percentage points added to the bonus unique skill chance per luck point.")
+            .translation(KEY + "bonusUniquePerLuck").defineInRange("bonusUniquePerLuck", 2.0, 0.0, 100.0);
+        TENSURA_UNIQUE_MAX = b.comment("Most percentage points luck can add.").translation(KEY + "bonusUniqueMax").defineInRange("bonusUniqueMax", 20.0, 0.0, 100.0);
+        TENSURA_SPIRITS = b.comment("Praying Path: luck makes higher elemental spirit levels likelier.").translation(KEY + "prayingPath")
+            .define("prayingPath", true);
+        TENSURA_SPIRIT_PER_LUCK = b.comment("Per luck point, how much the spirit roll is lowered (0.02 = 2%); a lower roll means a higher spirit.")
+            .translation(KEY + "spiritRollPerLuck").defineInRange("spiritRollPerLuck", 0.02, 0.0, 1.0);
+        TENSURA_SPIRIT_MAX = b.comment("Most the roll can be lowered.").translation(KEY + "spiritRollMax").defineInRange("spiritRollMax", 0.2, 0.0, 1.0);
+        TENSURA_CRITS = b.comment("Luck adds to the critical hit chance from ManasCore (which Tensura uses). Off by default: it changes all",
+            "combat, not just Tensura's. Works with any mod built on ManasCore.").translation(KEY + "luckyCrits").define("luckyCrits", false);
+        TENSURA_CRIT_PER_LUCK = b.comment("Critical hit chance added per luck point (0.01 = +1%).")
+            .translation(KEY + "critChancePerLuck").defineInRange("critChancePerLuck", 0.01, 0.0, 1.0);
+        TENSURA_CRIT_MAX = b.comment("Most crit chance luck can add.").translation(KEY + "critChanceMax").defineInRange("critChanceMax", 0.1, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Ice and Fire compat. Only does anything when Ice and Fire is installed. Its structure chests (in its chest/",
+            "folder) get chest luck through the loot rules.").translation(KEY + "iceandfire").push("iceandfire");
+        IAF_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        IAF_DRAGON_HARVEST = b.comment("Harvesting a dead dragon: luck may give a second drop. Never a second egg or other unstackable item.")
+            .translation(KEY + "dragonHarvest").define("dragonHarvest", true);
+        IAF_DRAGON_PER_LUCK = b.comment("Chance per luck point of a second drop from each harvest.")
+            .translation(KEY + "dragonHarvestPerLuck").defineInRange("dragonHarvestPerLuck", 0.05, 0.0, 1.0);
+        IAF_DRAGON_MAX = b.comment("Highest second drop chance.").translation(KEY + "dragonHarvestMax").defineInRange("dragonHarvestMax", 0.5, 0.0, 1.0);
+        IAF_TROLL_WEAPON = b.comment("A troll you kill drops its weapon more often (normally 1 in 3).").translation(KEY + "trollWeapon").define("trollWeapon", true);
+        IAF_HIPPOCAMPUS = b.comment("Taming a hippocampus with kelp works more often (normally 1 in 3).").translation(KEY + "hippocampusTaming")
+            .define("hippocampusTaming", true);
+        IAF_COCKATRICE_EGGS = b.comment("A rotten egg you throw hatches a cockatrice more often (normally 1 in 4).").translation(KEY + "cockatriceEggs")
+            .define("cockatriceEggs", true);
+        IAF_PIXIES = b.comment("Hitting a pixie makes it drop what it stole more often (normally 1 in 3).").translation(KEY + "pixies").define("pixies", true);
+        IAF_ROLL_PER_LUCK = b.comment("For the troll, hippocampus, cockatrice egg and pixie rolls: chance per luck point that a miss counts as a",
+            "hit. Bad luck makes a hit count as a miss instead.").translation(KEY + "rollPerLuck").defineInRange("rollPerLuck", 0.03, 0.0, 1.0);
+        IAF_ROLL_MAX = b.comment("Highest chance.").translation(KEY + "rollMax").defineInRange("rollMax", 0.3, 0.0, 1.0);
         b.pop();
 
         b.translation(KEY + "debug").push("debug");

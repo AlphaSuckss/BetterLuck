@@ -30,7 +30,23 @@
     "lootr.LootrBrushableMixin",
     "villagerretaliation.VRQuestRewardMixin",
     "irons.IronsScrollQualityMixin",
-    "relics.RelicRerollMixin"
+    "relics.RelicRerollMixin",
+    "iceandfire.IafDragonHarvestMixin",
+    "iceandfire.IafTrollMixin",
+    "iceandfire.IafHippocampusMixin",
+    "iceandfire.IafCockatriceEggMixin",
+    "iceandfire.IafPixieMixin",
+    "tensura.TensuraEngravingMixin",
+    "tensura.TensuraPredationMixin",
+    "tensura.TensuraGluttonyMixin",
+    "tensura.TensuraSkillCopyMixin",
+    "tensura.TensuraPrideMixin",
+    "tensura.TensuraLearningPenaltyMixin",
+    "tensura.TensuraLearningGainMixin",
+    "tensura.TensuraSummonDaemonMixin",
+    "tensura.TensuraSummonOtherworlderMixin",
+    "tensura.TensuraReincarnationMixin",
+    "tensura.TensuraPrayingPathMixin"
   ],
   "client": [
     "overgeared.OGMinigameMixin"

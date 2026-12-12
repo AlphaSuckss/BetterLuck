@@ -16,16 +16,18 @@ public final class BLMixinPlugin implements IMixinConfigPlugin
 {
     private record Compat(String modId, String startupKey, boolean checkTargets) {}
 
-    private static final Map<String, Compat> COMPAT_MODS = Map.of(
-        ".mixin.overgeared.", new Compat("overgeared", "overgeared", true),
-        ".mixin.locks.", new Compat("locks", "locks", true),
-        ".mixin.minevegas.", new Compat("roulettecasino", "minevegas", false),
-        ".mixin.farmersdelight.", new Compat("farmersdelight", "farmersdelight", false),
-        ".mixin.bountiful.", new Compat("bountiful", "bountiful", false),
-        ".mixin.lootr.", new Compat("lootr", "lootr", true),
-        ".mixin.villagerretaliation.", new Compat("villagerretaliation", "villagerretaliation", false),
-        ".mixin.irons.", new Compat("irons_spellbooks", "ironsspellbooks", false),
-        ".mixin.relics.", new Compat("relics", "relics", true));
+    private static final Map<String, Compat> COMPAT_MODS = Map.ofEntries(
+        Map.entry(".mixin.overgeared.", new Compat("overgeared", "overgeared", true)),
+        Map.entry(".mixin.locks.", new Compat("locks", "locks", true)),
+        Map.entry(".mixin.minevegas.", new Compat("roulettecasino", "minevegas", false)),
+        Map.entry(".mixin.farmersdelight.", new Compat("farmersdelight", "farmersdelight", false)),
+        Map.entry(".mixin.bountiful.", new Compat("bountiful", "bountiful", false)),
+        Map.entry(".mixin.lootr.", new Compat("lootr", "lootr", true)),
+        Map.entry(".mixin.villagerretaliation.", new Compat("villagerretaliation", "villagerretaliation", false)),
+        Map.entry(".mixin.irons.", new Compat("irons_spellbooks", "ironsspellbooks", false)),
+        Map.entry(".mixin.relics.", new Compat("relics", "relics", true)),
+        Map.entry(".mixin.tensura.", new Compat("tensura", "tensura", false)),
+        Map.entry(".mixin.iceandfire.", new Compat("iceandfire", "iceandfire", true)));
 
     private static final Map<String, String> FEATURE_MIXINS = Map.of(
         ".mixin.BrushableBlockEntityMixin", "archaeology",

@@ -55,6 +55,14 @@ def compat = [
         bountiful     : [compile: ['bountiful-neoforge-8.0.0-beta.2.jar', 'kotlinforforge-5.13.0-all.jar'], runtime: ['kambrik-neoforge-8.0.0-beta.2.jar']],
         // Relic luck while rerolling a relic's ability stats.
         relics        : [compile: ['relics-1.21.1-0.10.7.8.jar'], runtime: ['OctoLib-NEOFORGE-0.6.3.3-1.21.jar', 'architectury-13.0.12-neoforge.jar', 'curios-neoforge-9.6.1+1.21.1.jar']],
+        // Tensura's own hooks are @Pseudo; the jars compile the ManasCore crit listener. The ManasCore submodule jars are
+        // copied out of the ManasCore jar for compiling only (in game they come from inside it).
+        tensura       : [compile: ['architectury-13.0.12-neoforge.jar'],
+                         compileExtra: ['manascore-attribute-neoforge-4.0.0.2.jar', 'manascore-network-neoforge-4.0.0.2.jar'],
+                         runtime: ['tensura-neoforge-2.0.1.5.jar', 'manascore-neoforge-4.0.0.2.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar',
+                                   'SmartBrainLib-neoforge-1.21.1-1.16.11.jar', 'TerraBlender-neoforge-1.21.1-4.1.0.8.jar']],
+        iceandfire    : [compile: ['IceAndFireCE-2.2.2-1.21.1-neoforge.jar', 'uranus-2.4.1-bugfix-1.21.1-neoforge.jar'],
+                         runtime: ['jupiter-2.3.7-1.21.1-neoforge.jar', 'architectury-13.0.12-neoforge.jar']],
         // Archaeology bonus finds from Lootr's per-player brushable blocks.
         lootr         : [compile: ['lootr-neoforge-1.21.1-1.11.38.127.jar']],
         // No Better Luck code for these: loaded only to test that they work alongside it.

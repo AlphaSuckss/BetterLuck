@@ -28,6 +28,8 @@ public final class StartupConfig
         new Entry("compat", "villagerretaliation", "Villager Retaliation compat (luck on quest rewards)."),
         new Entry("compat", "ironsspellbooks", "Iron's Spells 'n Spellbooks compat (luck on spell levels from loot)."),
         new Entry("compat", "relics", "Relics compat (luck when rerolling a relic's ability stats)."),
+        new Entry("compat", "tensura", "Tensura: Reincarnated compat (engravings, skill chances, learning, summoning, reincarnation, praying path, crits)."),
+        new Entry("compat", "iceandfire", "Ice and Fire compat (dragon harvests, troll weapons, hippocampus taming, cockatrice eggs, pixies)."),
         new Entry("features", "archaeology", "The archaeology bonus find (hooks into brushing)."),
         new Entry("features", "trialSpawners", "Luck for trial spawner rewards (hooks into trial spawners)."),
         new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."),

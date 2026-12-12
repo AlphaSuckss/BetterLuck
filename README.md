@@ -6,7 +6,7 @@ A NeoForge 1.21.1 mod that makes the **Luck** attribute actually do something. B
 [Useful Luck](https://www.curseforge.com/minecraft/mc-mods/useful-luck) by azukaar (MIT). It keeps Useful Luck's
 extra loot rolls and adds luck support for **Overgeared**, **Locks Reforged**, **MineVegas Casino**, **Cobblemon**,
 **Farmer's Delight**, **Bountiful**, **Kingdoms: Villager Retaliation**, **Iron's Spells 'n Spellbooks**, **Relics**,
-**Curios** and **Accessories**. Luck also helps at the enchanting table, in archaeology, with trial spawners and with
+**Tensura: Reincarnated**, **Ice and Fire**, **Curios** and **Accessories**. Luck also helps at the enchanting table, in archaeology, with trial spawners and with
 villager prices, and your luck is shown on screen.
 
 Anything that changes your luck counts: Luck and Bad Luck potions, gear and other mods.
@@ -158,6 +158,37 @@ When you reroll a relic's ability stats, your luck counts as extra relic luck fo
 (relic luck goes from 0 to 100 and makes better rolls likelier). The relic keeps its own relic luck as Relics sets it;
 yours only counts while you reroll.
 
+## Tensura: Reincarnated
+
+Each part has its own switch, and all of them follow the player whose luck it is:
+
+- **Engravings:** when gear gains an engraving, luck may raise its rarity a step (common to uncommon to rare to epic):
+  3% per luck, up to 30%. Luck also takes 5% per luck off the chance of a curse coming with it, up to half.
+- **Skill chances:** Predator and Gluttony getting a skill from what they devour, and Great Sage and Pride copying a
+  skill, get +1 percentage point per luck, up to +10.
+- **Learning:** each learning attempt may roll its gain twice and keep the better one (5% per luck, up to 50%), and
+  the chance of a penalty after a failed attempt drops by the same share.
+- **Summoning:** Summon Daemon's chances of a greater or arch daemon go up, and Summon Otherworlder's fail chance goes
+  down, by 1 point per luck, up to 10.
+- **Reincarnation:** the bonus unique skill chance gets +2 points per luck, up to +20. Tensura sets it to 100% by
+  default, so this only matters if a pack lowers it.
+- **Praying Path:** the spirit roll leans towards higher spirit levels, 2% per luck, up to 20%.
+- **Lucky crits (off by default):** adds 1% per luck, up to 10%, to the crit chance that ManasCore (which Tensura is
+  built on) rolls for hits that aren't already crits. It's off because it changes all combat.
+
+Tensura's chests, mob drops and archaeology already get the usual extra rolls, and its bosses count as bosses.
+
+## Ice and Fire
+
+- **Dragon harvests:** each right-click on a dragon's corpse may drop a second item from its loot table: 5% per luck,
+  up to 50%. Only items that stack can come again, so never a second egg.
+- **Troll weapons, hippocampus taming, cockatrice eggs and pixies:** a dead troll dropping its weapon, kelp taming a
+  hippocampus, a thrown rotten egg hatching and a hit pixie dropping what it stole are 1-in-3 or 1-in-4 rolls. Luck can
+  turn a miss into a hit: 3% per luck, up to 30%.
+- Its structure chests (dragon caves and roosts, the hydra and cyclops caves, graveyards, mausoleums and village scribes)
+  get chest luck. Extra rolls
+  never add a Gorgon Head, Hydra Heart or Hydra Skull (they're on the item blacklist).
+
 ## Curios and Accessories
 
 A plain vanilla **Rabbit's Foot** can be worn in the charm slot for +1 luck (you can change the amount or turn it
@@ -186,7 +217,10 @@ Luck from any accessory you wear, from any mod, already counts everywhere in Bet
 With `negativeLuckPenalties` on (the default), bad luck works against you in the compat features. You get worse
 casino odds, a deal that favours the dealer, narrower forging zones, a chance of a lower forged or looted quality, a higher break chance and double
 pick wear. Shinies get rarer, cutting board bonuses shrink, villagers charge more, Iron's scrolls come out at lower
-levels and relic rerolls get less relic luck. Bad luck never takes loot away.
+levels and relic rerolls get less relic luck. Tensura engravings can drop a rarity step and curse more often, learning
+keeps the worse roll, skill and summon chances fall and Praying Path spirits come out weaker. Ice and Fire's troll,
+hippocampus, cockatrice egg and pixie rolls can turn a hit into a miss. Bad luck never takes loot away, so dragon
+harvests are unchanged.
 
 ## Config
 
@@ -206,14 +240,15 @@ structure mod's extra chest loot, add its namespace to `blacklistedLootTables` (
 `debug.logLuckRolls` logs every luck calculation, for testing.
 
 If you need Better Luck to not touch a mod or game feature at all, for example because another mod's update clashes
-with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells and Relics included) and for
+with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells, Relics, Tensura and Ice and Fire included) and for
 the archaeology, trial spawner, enchanting table and villager discount hooks. It's read once at startup, so restart the game after changing it.
 
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.168 or newer.
 - Optional: Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms:
-  Villager Retaliation, Iron's Spells 'n Spellbooks, Relics, Curios, Accessories. None of them are needed.
+  Villager Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, Ice and Fire, Curios, Accessories.
+  None of them are needed.
 - Don't install it alongside Useful Luck. Better Luck already does everything Useful Luck does.
 
 ## Credits and license
@@ -222,7 +257,8 @@ the archaeology, trial spawner, enchanting table and villager discount hooks. It
 - The clover icon is `clover-fill` from [Keyline Icons](https://github.com/keyline-icons/keyline-icons), MIT License
   (notice in [LICENSE-keyline-icons.txt](src/main/resources/LICENSE-keyline-icons.txt)), recoloured with a green gradient.
 - Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms: Villager
-  Retaliation, Iron's Spells 'n Spellbooks, Relics, Curios, Accessories and the other mods named here belong to their
+  Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, ManasCore, Ice and Fire, Curios, Accessories and the
+  other mods named here belong to their
   authors. Better Luck includes no code from them; it only hooks into them when they're installed.
 - Better Luck is MIT licensed. See [LICENCE](LICENCE).
 

@@ -71,14 +71,21 @@ public final class BetterLuck
             initCompat("cobblemon", "cobblemon.CobblemonCompat");
             initCompat("curios", "curios.CuriosCompat");
             initCompat("accessories", "accessories.AccessoriesCompat");
+            // ManasCore's crit chance event (Tensura is built on ManasCore); under Tensura's startup switch.
+            initCompat("manascore_attribute", "tensura", "tensura.TensuraCrits");
         });
     }
 
     private static void initCompat(String modId, String className)
     {
+        initCompat(modId, modId, className);
+    }
+
+    private static void initCompat(String modId, String startupKey, String className)
+    {
         if (!ModList.get().isLoaded(modId))
             return;
-        if (!StartupConfig.enabled(modId))
+        if (!StartupConfig.enabled(startupKey))
         {
             LOGGER.info("Better Luck: {} compat switched off in betterluck-startup.toml", modId);
             return;

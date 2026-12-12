@@ -44,6 +44,25 @@ public final class LuckMath
         return 0;
     }
 
+    public static int luckyZero(int roll, @Nullable Player player, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max,
+        net.minecraft.util.RandomSource random, String what)
+    {
+        if (player == null || !ready())
+            return roll;
+        double chance = signed(of(player), perLuck, max);
+        if (chance > 0 && roll != 0 && random.nextDouble() < chance)
+        {
+            debug("{} for {}: a miss turned into a hit", what, player.getScoreboardName());
+            return 0;
+        }
+        if (chance < 0 && roll == 0 && random.nextDouble() < -chance)
+        {
+            debug("{} for {}: bad luck turned a hit into a miss", what, player.getScoreboardName());
+            return 1;
+        }
+        return roll;
+    }
+
     @Nullable
     public static Player playerFrom(LootContext context)
     {
