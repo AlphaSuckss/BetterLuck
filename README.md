@@ -8,7 +8,8 @@ and shows your luck on screen.
 
 Anything that changes your luck counts: Luck and Bad Luck potions, gear and other mods.
 
-Every number below can be changed in the config (see [Config](#config)).
+Every number below can be changed in the config (see [Config](#config)). The full docs, with every setting, are at
+https://alphasuckss.github.io/BetterLuck-Docs/.
 
 ## Loot (from Useful Luck)
 
