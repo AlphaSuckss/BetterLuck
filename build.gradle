@@ -46,7 +46,8 @@ neoForge {
 def compat = [
         overgeared    : [compile: ['overgeared-neoforge-1.21.1-1.7.2.2.jar']],
         locks         : [compile: ['locks_reforged-neoforge-1.21.1-1.8.3.jar']],
-        minevegas     : [compile: ['minevegas-casino-neoforge-1.21.1-1.0.4.jar']],
+        // Hooks cover MineVegas 1.0.x and 1.1.x; -Pminevegas_jar=<file> tests another version.
+        minevegas     : [compile: [project.findProperty('minevegas_jar') ?: 'minevegas-casino-neoforge-1.21.1-1.1.5.jar']],
         cobblemon     : [compile: ['Cobblemon-neoforge-1.8.4+1.21.1.jar', 'kotlinforforge-5.13.0-all.jar'], compileExtra: ['kotlin-stdlib-2.4.21.jar']],
         farmersdelight: [compile: ['FarmersDelight-1.21.1-1.3.4.jar']],
         curios        : [compile: ['curios-neoforge-9.6.1+1.21.1.jar']],

@@ -70,11 +70,13 @@ public final class BLConfig
     public static final ModConfigSpec.BooleanValue CASINO_PLINKO;
     public static final ModConfigSpec.BooleanValue CASINO_DERBY;
     public static final ModConfigSpec.BooleanValue CASINO_BLACKJACK;
+    public static final ModConfigSpec.BooleanValue CASINO_BACCARAT;
+    public static final ModConfigSpec.BooleanValue CASINO_POKER;
     public static final ModConfigSpec.DoubleValue CASINO_WIN_PER_LUCK;
     public static final ModConfigSpec.DoubleValue CASINO_WIN_MAX;
     public static final ModConfigSpec.BooleanValue CASINO_UNSET_ODDS;
-    public static final ModConfigSpec.DoubleValue CASINO_BLACKJACK_PER_LUCK;
-    public static final ModConfigSpec.DoubleValue CASINO_BLACKJACK_MAX;
+    public static final ModConfigSpec.DoubleValue CASINO_CARD_BIAS_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue CASINO_CARD_BIAS_MAX;
 
     // ---------------------------------------------------------------- enchanting table
     public static final ModConfigSpec.BooleanValue ENCHANTING_ENABLED;
@@ -230,6 +232,8 @@ public final class BLConfig
         CASINO_PLINKO = b.translation(KEY + "plinko").define("plinko", true);
         CASINO_DERBY = b.translation(KEY + "duckDerby").define("duckDerby", true);
         CASINO_BLACKJACK = b.translation(KEY + "blackjack").define("blackjack", true);
+        CASINO_BACCARAT = b.translation(KEY + "baccarat").define("baccarat", true);
+        CASINO_POKER = b.translation(KEY + "poker").define("poker", true);
         CASINO_WIN_PER_LUCK = b.comment("Roulette, slots, wheel, plinko and duck derby: win chance added per luck point, in percentage points.")
             .translation(KEY + "winChancePerLuck").defineInRange("winChancePerLuck", 1.0, 0.0, 100.0);
         CASINO_WIN_MAX = b.comment("Most win chance luck can add (or take away with bad luck), in percentage points.")
@@ -237,9 +241,10 @@ public final class BLConfig
         CASINO_UNSET_ODDS = b.comment("Machines with no win chance set by the server play pure random. If true, luck still applies there:",
                 "the game then uses its natural odds plus the luck bonus. If false, luck only works where odds are set.")
             .translation(KEY + "applyToUnsetOdds").define("applyToUnsetOdds", true);
-        CASINO_BLACKJACK_PER_LUCK = b.comment("Blackjack: dealer bias toward the player per luck point (MineVegas's own bias scale, -100 to 100).")
-            .translation(KEY + "blackjackBiasPerLuck").defineInRange("blackjackBiasPerLuck", 4.0, 0.0, 100.0);
-        CASINO_BLACKJACK_MAX = b.comment("Most bias luck can add or take away.").translation(KEY + "blackjackBiasMax").defineInRange("blackjackBiasMax", 30.0, 0.0, 100.0);
+        CASINO_CARD_BIAS_PER_LUCK = b.comment("Blackjack, baccarat and poker: how much the deal favours the player per luck point",
+                "(MineVegas's own bias scale, -100 to 100). Only solo rounds; a group round shares one deal.")
+            .translation(KEY + "cardBiasPerLuck").defineInRange("cardBiasPerLuck", 4.0, 0.0, 100.0);
+        CASINO_CARD_BIAS_MAX = b.comment("Most bias luck can add or take away.").translation(KEY + "cardBiasMax").defineInRange("cardBiasMax", 30.0, 0.0, 100.0);
         b.pop();
 
         b.comment("Enchanting table: luck may raise one enchantment on the item you just enchanted by a level.").translation(KEY + "enchanting").push("enchanting");

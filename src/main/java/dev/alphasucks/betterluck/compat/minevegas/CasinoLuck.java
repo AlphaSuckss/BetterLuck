@@ -36,6 +36,22 @@ public final class CasinoLuck
         }
     }
 
+    public enum CardGame
+    {
+        BLACKJACK(() -> BLConfig.CASINO_BLACKJACK),
+        BACCARAT(() -> BLConfig.CASINO_BACCARAT),
+        POKER(() -> BLConfig.CASINO_POKER);
+
+        final Supplier<ModConfigSpec.BooleanValue> toggle;
+
+        CardGame(Supplier<ModConfigSpec.BooleanValue> toggle)
+        {
+            this.toggle = toggle;
+        }
+    }
+
+    private static final String[] PACKAGES = {"fr.mehdi.roulette.", "fr.minevegas.casino."};
+
     private static final Map<Game, Double> NATURAL = new EnumMap<>(Game.class);
 
     private CasinoLuck() {}
@@ -74,17 +90,38 @@ public final class CasinoLuck
         return whole;
     }
 
-    public static int adjustBias(int bias, @Nullable ServerPlayer player)
+    public static int adjustBias(CardGame game, int bias, @Nullable ServerPlayer player)
     {
-        if (player == null || !on(BLConfig.CASINO_BLACKJACK))
+        if (player == null || !on(game.toggle.get()))
             return bias;
         double luck = LuckMath.of(player);
-        double bonus = LuckMath.signed(luck, BLConfig.CASINO_BLACKJACK_PER_LUCK, BLConfig.CASINO_BLACKJACK_MAX);
+        double bonus = LuckMath.signed(luck, BLConfig.CASINO_CARD_BIAS_PER_LUCK, BLConfig.CASINO_CARD_BIAS_MAX);
         if (bonus == 0)
             return bias;
         int result = Mth.clamp((int) Math.round(bias + bonus), -100, 100);
-        LuckMath.debug("blackjack for {} (luck {}): bias {} -> {}", player.getScoreboardName(), luck, bias, result);
+        LuckMath.debug("casino {} for {} (luck {}): bias {} -> {}", game, player.getScoreboardName(), luck, bias, result);
         return result;
+    }
+
+    private static volatile Method baccaratCheck;
+
+    public static boolean isBaccarat(Object table)
+    {
+        try
+        {
+            Method check = baccaratCheck;
+            if (check == null || check.getDeclaringClass() != table.getClass())
+            {
+                check = table.getClass().getDeclaredMethod("baccarat");
+                check.setAccessible(true);
+                baccaratCheck = check;
+            }
+            return (boolean) check.invoke(table);
+        }
+        catch (ReflectiveOperationException | RuntimeException e)
+        {
+            return false;
+        }
     }
 
     @Nullable
@@ -102,12 +139,28 @@ public final class CasinoLuck
         return value;
     }
 
+    private static Class<?> oddsClass() throws ClassNotFoundException
+    {
+        for (String pkg : PACKAGES)
+        {
+            try
+            {
+                return Class.forName(pkg + "CasinoOdds");
+            }
+            catch (ClassNotFoundException ignored)
+            {
+                // try the next MineVegas version
+            }
+        }
+        throw new ClassNotFoundException("CasinoOdds");
+    }
+
     @Nullable
     private static Double fromPool(String fieldName)
     {
         try
         {
-            Class<?> odds = Class.forName("fr.mehdi.roulette.CasinoOdds");
+            Class<?> odds = oddsClass();
             Field field = odds.getDeclaredField(fieldName);
             field.setAccessible(true);
             Object pool = field.get(null);

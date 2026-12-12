@@ -11,11 +11,15 @@ import dev.alphasucks.betterluck.compat.minevegas.CasinoLuck;
 import net.minecraft.server.level.ServerPlayer;
 
 @Pseudo
-@Mixin(targets = "fr.mehdi.roulette.DuckDerbyBlockEntity")
+@Mixin(targets = {"fr.mehdi.roulette.DuckDerbyBlockEntity", "fr.minevegas.casino.DuckDerbyBlockEntity"})
 public abstract class DuckDerbyMixin
 {
-    @ModifyExpressionValue(method = "start(Lnet/minecraft/server/level/ServerPlayer;I)V",
-        at = @At(value = "INVOKE", target = "Lfr/mehdi/roulette/CasinoSettings;chance(Lnet/minecraft/world/level/block/entity/BlockEntity;)I"),
+    @ModifyExpressionValue(
+        method = {"start(Lnet/minecraft/server/level/ServerPlayer;I)V", "startLegacy(Lnet/minecraft/server/level/ServerPlayer;I)V"},
+        at = {
+            @At(value = "INVOKE", target = "Lfr/mehdi/roulette/CasinoSettings;chance(Lnet/minecraft/world/level/block/entity/BlockEntity;)I"),
+            @At(value = "INVOKE", target = "Lfr/minevegas/casino/CasinoSettings;chance(Lnet/minecraft/world/level/block/entity/BlockEntity;)I")
+        },
         require = 0)
     private int betterluck$luckyChance(int chance, @Local(argsOnly = true) ServerPlayer player)
     {

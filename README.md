@@ -73,9 +73,15 @@ before any player is there, so there's no luck to read.
 
 ## MineVegas Casino
 
-Luck raises your win chance at roulette, the slot machine, the fortune wheel, plinko and duck derby. The default is
-+1 percentage point per luck, up to +10. In blackjack, luck makes the shoe favour you (+4 bias per luck, up to +30).
-Each game can be turned off on its own.
+All eight games are covered:
+
+- **Roulette, slot machine, fortune wheel, plinko and duck derby:** luck raises your win chance, by +1 percentage point
+  per luck, up to +10.
+- **Blackjack, baccarat and poker:** these are card games, so instead luck makes the deal favour you, using
+  MineVegas's own "bias" setting: +4 per luck, up to +30. In baccarat it favours the hand you bet on.
+
+Each game can be turned off on its own. Luck counts when you play solo. A group round gives everyone at the table
+the same result, so it stays as MineVegas deals it. Works with MineVegas 1.0 and 1.1.
 
 If the server never set a machine's odds, MineVegas plays it at plain random. Better Luck then starts from the
 game's natural odds and adds your luck to them. You can turn this off with `applyToUnsetOdds`, so luck only counts
@@ -115,7 +121,7 @@ Luck from any accessory you wear, from any mod, already counts everywhere in Bet
 ## Bad luck
 
 With `negativeLuckPenalties` on (the default), bad luck works against you in the compat features. You get worse
-casino odds, narrower forging zones, a chance of a lower forged or looted quality, a higher break chance and double
+casino odds, a deal that favours the dealer, narrower forging zones, a chance of a lower forged or looted quality, a higher break chance and double
 pick wear. Shinies get rarer and cutting board bonuses shrink. Bad luck never takes loot away.
 
 ## Config

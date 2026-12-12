@@ -17,7 +17,9 @@
     "minevegas.FortuneWheelMixin",
     "minevegas.PlinkoMixin",
     "minevegas.DuckDerbyMixin",
+    "minevegas.DuckDerbyRaceMixin",
     "minevegas.BlackjackMixin",
+    "minevegas.PokerMixin",
     "farmersdelight.FDCuttingBoardMixin",
     "farmersdelight.FDChanceResultMixin",
     "bountiful.BountifulRewardMixin"
