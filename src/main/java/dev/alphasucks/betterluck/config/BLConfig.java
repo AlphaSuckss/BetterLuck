@@ -125,6 +125,21 @@ public final class BLConfig
     public static final ModConfigSpec.DoubleValue BOUNTIFUL_REWARD_PER_LUCK;
     public static final ModConfigSpec.DoubleValue BOUNTIFUL_REWARD_MAX;
 
+    // ---------------------------------------------------------------- Relics
+    public static final ModConfigSpec.BooleanValue RELICS_ENABLED;
+    public static final ModConfigSpec.DoubleValue RELICS_LUCK_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue RELICS_LUCK_MAX;
+
+    // ---------------------------------------------------------------- villagers
+    public static final ModConfigSpec.BooleanValue VILLAGERS_ENABLED;
+    public static final ModConfigSpec.DoubleValue VILLAGERS_DISCOUNT_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue VILLAGERS_DISCOUNT_MAX;
+
+    // ---------------------------------------------------------------- Iron's Spells 'n Spellbooks
+    public static final ModConfigSpec.BooleanValue IRONS_ENABLED;
+    public static final ModConfigSpec.DoubleValue IRONS_QUALITY_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue IRONS_QUALITY_MAX;
+
     // ---------------------------------------------------------------- debug
     public static final ModConfigSpec.BooleanValue DEBUG_LOG;
 
@@ -200,7 +215,9 @@ public final class BLConfig
                 // Twilight Forest progression items, each placed once in its vault or key chest.
                 "twilightforest:tower_key",
                 "twilightforest:lamp_of_cinders",
-                "twilightforest:mazebreaker_pickaxe"
+                "twilightforest:mazebreaker_pickaxe",
+                // Opens a Citadel vault; the fire boss drops one for each player.
+                "irons_spellbooks:decrepit_key"
             ), () -> "minecraft:stone", BLConfig::isResourceLocation);
         LOOT_BLACKLISTED_TABLES = b.comment("Loot tables (regular expressions on the table id) that never get extra rolls.",
                 "Example: \"^mvs:.*\" skips every table in the mvs namespace.")
@@ -346,6 +363,33 @@ public final class BLConfig
         BOUNTIFUL_REWARD_PER_LUCK = b.comment("Extra item rewards per luck point, as a share of the reward (0.05 = 5% more).")
             .translation(KEY + "rewardBonusPerLuck").defineInRange("rewardBonusPerLuck", 0.05, 0.0, 10.0);
         BOUNTIFUL_REWARD_MAX = b.comment("Most extra (0.5 = up to 50% more items).").translation(KEY + "rewardBonusMax").defineInRange("rewardBonusMax", 0.5, 0.0, 10.0);
+        b.pop();
+
+        b.comment("Relics compat. Only does anything when Relics is installed. Rerolling a relic's ability stats uses the relic's",
+            "own relic luck (0-100); for that reroll your luck counts as extra relic luck.").translation(KEY + "relics").push("relics");
+        RELICS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        RELICS_LUCK_PER_LUCK = b.comment("Relic luck added per luck point while rerolling.")
+            .translation(KEY + "relicLuckPerLuck").defineInRange("relicLuckPerLuck", 2.0, 0.0, 100.0);
+        RELICS_LUCK_MAX = b.comment("Most relic luck your luck can add.").translation(KEY + "relicLuckMax").defineInRange("relicLuckMax", 20.0, 0.0, 100.0);
+        b.pop();
+
+        b.comment("Villager trades. Luck takes a share off each trade's price while you trade, like a smaller Hero of the Village.",
+            "Bad luck raises prices when negativeLuckPenalties is on. Wandering traders have no per-player prices, so they aren't",
+            "affected.").translation(KEY + "villagers").push("villagers");
+        VILLAGERS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        VILLAGERS_DISCOUNT_PER_LUCK = b.comment("Discount per luck point, as a share of the price (0.02 = 2%).")
+            .translation(KEY + "discountPerLuck").defineInRange("discountPerLuck", 0.02, 0.0, 1.0);
+        VILLAGERS_DISCOUNT_MAX = b.comment("Most discount (0.2 = 20%).").translation(KEY + "discountMax").defineInRange("discountMax", 0.2, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Iron's Spells 'n Spellbooks compat. Only does anything when it is installed. Scrolls from loot (and spellbooks or",
+            "weapons that come with a spell) roll a quality from 0 to 1 that sets the spell's level; luck raises it.")
+            .translation(KEY + "ironsspellbooks").push("ironsspellbooks");
+        IRONS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        IRONS_QUALITY_PER_LUCK = b.comment("Quality added per luck point (0.02 = +2%). Never goes past the spell's max level.")
+            .translation(KEY + "spellQualityPerLuck").defineInRange("spellQualityPerLuck", 0.02, 0.0, 1.0);
+        IRONS_QUALITY_MAX = b.comment("Most quality luck can add (0.2 = +20%).")
+            .translation(KEY + "spellQualityMax").defineInRange("spellQualityMax", 0.2, 0.0, 1.0);
         b.pop();
 
         b.translation(KEY + "debug").push("debug");

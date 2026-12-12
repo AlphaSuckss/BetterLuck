@@ -31,7 +31,7 @@ The fishing setting also covers Aquaculture's lava and nether fishing, and Tide'
 Chest loot covers every table in a `chests/` folder, plus structure mods that keep their chest tables elsewhere:
 Moog's Temples Reimagined, Moog's Mineshafts Reimagined, Moog's Bountiful Structures, Sunken Spires, Luki's Crazy
 Chambers' boss rewards, ShellBound for Airship's barrels, Moog's Voyager Structures, Structory, the King's Tribute bag from
-Kings & Monsters, and most of The Twilight Forest's structure chests and barrels. Pots and suspicious sand and gravel in those mods are left alone: a pot holds one item, and brushing
+Kings & Monsters, and most of The Twilight Forest's structure chests and barrels. Tables in a `barrels/` folder count too. Pots and suspicious sand and gravel in those mods are left alone: a pot holds one item, and brushing
 has its own bonus (below).
 
 A beaten trial spawner throws out one reward for each player who fought. Each reward now uses that player's luck,
@@ -62,6 +62,12 @@ What changed from Useful Luck:
 When you enchant something at an enchanting table, luck may raise one of its new enchantments by a level: 3% per luck,
 up to 30%. It stops at each enchantment's max level unless you turn on `allowAboveMaxLevel`. This also works with
 tables from mods that report enchanting the vanilla way, such as Apothic Enchanting.
+
+## Villager trades
+
+While you trade with a villager, luck takes a share off each trade's price, like a smaller Hero of the Village: 2% per
+luck, up to 20%. It adds on top of Hero of the Village, reputation and items like Artifacts' Villager Hat. Wandering
+traders have no per-player prices, so they aren't affected.
 
 ## Archaeology
 
@@ -138,6 +144,19 @@ to the item rewards when you cash a bounty in: +5% per luck, up to +50%.
 Quest rewards are rolled with your luck, so they get the extra rolls in the quest rewards row above. That covers both
 the reward tables written inside its quest files and any loot table a quest points to. Villager drops from its profession tables count as mob drops.
 
+## Iron's Spells 'n Spellbooks
+
+Scrolls from loot, and spellbooks or weapons that come with a spell, roll a quality that sets the spell's level. Luck
+raises it: +2% per luck, up to +20%, never past the spell's max level. The scrolls and inks Iron's adds to vanilla
+chests and trial spawners grow with that chest's extra rolls, without getting extra rolls of their own on top. Extra
+rolls never add a Decrepit Key, which opens a Citadel vault.
+
+## Relics
+
+When you reroll a relic's ability stats, your luck counts as extra relic luck for that reroll: +2 per luck, up to +20
+(relic luck goes from 0 to 100 and makes better rolls likelier). The relic keeps its own relic luck as Relics sets it;
+yours only counts while you reroll.
+
 ## Curios and Accessories
 
 A plain vanilla **Rabbit's Foot** can be worn in the charm slot for +1 luck (you can change the amount or turn it
@@ -155,13 +174,18 @@ Luck from any accessory you wear, from any mod, already counts everywhere in Bet
 - **The Twilight Forest:** its structure chests and barrels, and its bosses' drop chests, get luck. Extra rolls never add a
   Tower Key, Lamp of Cinders or Mazebreaker Pickaxe (they're on the item blacklist), and hitting a Death Tome doesn't
   count as a kill.
+- **Artifacts:** the artifacts it adds to chests come again with each extra roll, and its Lucky Scarf and
+  Superstitious Hat add Fortune and Looting, which the game applies as usual.
+- **Ars Nouveau:** spell kills count as your kills, and the loot it adds to dungeon chests grows with their extra rolls.
+- **Vanilla Backport:** its Abandoned Camp chests and barrels get chest luck.
 - **Tide**, **Aquaculture** and **Fishing Real:** luck already counts for their catches; see the fishing setting above.
 
 ## Bad luck
 
 With `negativeLuckPenalties` on (the default), bad luck works against you in the compat features. You get worse
 casino odds, a deal that favours the dealer, narrower forging zones, a chance of a lower forged or looted quality, a higher break chance and double
-pick wear. Shinies get rarer and cutting board bonuses shrink. Bad luck never takes loot away.
+pick wear. Shinies get rarer, cutting board bonuses shrink, villagers charge more, Iron's scrolls come out at lower
+levels and relic rerolls get less relic luck. Bad luck never takes loot away.
 
 ## Config
 
@@ -181,8 +205,8 @@ structure mod's extra chest loot, add its namespace to `blacklistedLootTables` (
 `debug.logLuckRolls` logs every luck calculation, for testing.
 
 If you need Better Luck to not touch a mod or game feature at all, for example because another mod's update clashes
-with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr and Villager Retaliation included) and for the archaeology,
-trial spawner and enchanting table hooks. It's read once at startup, so restart the game after changing it.
+with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells and Relics included) and for
+the archaeology, trial spawner, enchanting table and villager discount hooks. It's read once at startup, so restart the game after changing it.
 
 ## Requirements
 

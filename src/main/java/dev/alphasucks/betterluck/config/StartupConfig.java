@@ -26,9 +26,12 @@ public final class StartupConfig
         new Entry("compat", "accessories", "Accessories compat (the Rabbit's Foot charm)."),
         new Entry("compat", "lootr", "Lootr compat (archaeology bonus finds from Lootr's brushable blocks)."),
         new Entry("compat", "villagerretaliation", "Villager Retaliation compat (luck on quest rewards)."),
+        new Entry("compat", "ironsspellbooks", "Iron's Spells 'n Spellbooks compat (luck on spell levels from loot)."),
+        new Entry("compat", "relics", "Relics compat (luck when rerolling a relic's ability stats)."),
         new Entry("features", "archaeology", "The archaeology bonus find (hooks into brushing)."),
         new Entry("features", "trialSpawners", "Luck for trial spawner rewards (hooks into trial spawners)."),
-        new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."));
+        new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."),
+        new Entry("features", "villagerDiscount", "Villager trade discount (hooks into villagers' per-player prices)."));
 
     private static Map<String, Boolean> values;
 

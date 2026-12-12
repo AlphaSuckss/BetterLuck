@@ -53,6 +53,8 @@ def compat = [
         curios        : [compile: ['curios-neoforge-9.6.1+1.21.1.jar']],
         accessories   : [compile: ['accessories-neoforge-1.1.0-beta.54+1.21.1.jar'], runtime: ['owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar']],
         bountiful     : [compile: ['bountiful-neoforge-8.0.0-beta.2.jar', 'kotlinforforge-5.13.0-all.jar'], runtime: ['kambrik-neoforge-8.0.0-beta.2.jar']],
+        // Relic luck while rerolling a relic's ability stats.
+        relics        : [compile: ['relics-1.21.1-0.10.7.8.jar'], runtime: ['OctoLib-NEOFORGE-0.6.3.3-1.21.jar', 'architectury-13.0.12-neoforge.jar', 'curios-neoforge-9.6.1+1.21.1.jar']],
         // Archaeology bonus finds from Lootr's per-player brushable blocks.
         lootr         : [compile: ['lootr-neoforge-1.21.1-1.11.38.127.jar']],
         // No Better Luck code for these: loaded only to test that they work alongside it.
@@ -64,6 +66,9 @@ def compat = [
         artifacts     : [runtime: ['artifacts-neoforge-13.2.5.jar']],
         // Has its own hook in the brushing code; tested alongside Better Luck's archaeology hook.
         wab           : [runtime: ['wan_ancient_beasts-neoforge_1.21.1_1.4.3.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar']],
+        // Spell level luck from loot (a @Pseudo hook, so no compile jar needed).
+        ironsspellbooks: [runtime: ['irons_spellbooks-1.21.1-3.13.1.jar', 'player-animation-lib-forge-2.0.1+1.21.1.jar',
+                                    'geckolib-neoforge-1.21.1-4.9.6.jar', 'curios-neoforge-9.6.1+1.21.1.jar']],
         // Quest rewards (luck_quests.json) and profession mob loot (luck_entities.json) are plain loot tables.
         villagerretaliation: [runtime: ['villager_retaliation-neoforge-1.21.1-1.0.0-beta.13-hotfix.1.jar', 'architectury-13.0.12-neoforge.jar',
                                         'toucanlib-neoforge-1.21.1-1.0.0.jar', 'owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar']],

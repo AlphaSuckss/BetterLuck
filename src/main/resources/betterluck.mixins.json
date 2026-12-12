@@ -10,6 +10,7 @@
     "BrushableBlockEntityMixin",
     "TrialSpawnerMixin",
     "TrialSpawnerDataAccessor",
+    "VillagerPricesMixin",
     "overgeared.OGBreakMixin",
     "overgeared.OGAnvilMixin",
     "overgeared.OGLootMixin",
@@ -27,7 +28,9 @@
     "farmersdelight.FDChanceResultMixin",
     "bountiful.BountifulRewardMixin",
     "lootr.LootrBrushableMixin",
-    "villagerretaliation.VRQuestRewardMixin"
+    "villagerretaliation.VRQuestRewardMixin",
+    "irons.IronsScrollQualityMixin",
+    "relics.RelicRerollMixin"
   ],
   "client": [
     "overgeared.OGMinigameMixin"

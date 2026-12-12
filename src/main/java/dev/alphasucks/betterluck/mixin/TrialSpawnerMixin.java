@@ -18,7 +18,7 @@ public abstract class TrialSpawnerMixin
     @Inject(method = "ejectReward", at = @At("HEAD"))
     private void betterluck$rewardStart(ServerLevel level, BlockPos pos, ResourceKey<LootTable> table, CallbackInfo ci)
     {
-        SpawnerRewards.begin(level, (TrialSpawner) (Object) this);
+        SpawnerRewards.begin(level, (TrialSpawner) (Object) this, table);
     }
 
     @Inject(method = "ejectReward", at = @At("RETURN"))

@@ -23,13 +23,16 @@ public final class BLMixinPlugin implements IMixinConfigPlugin
         ".mixin.farmersdelight.", new Compat("farmersdelight", "farmersdelight", false),
         ".mixin.bountiful.", new Compat("bountiful", "bountiful", false),
         ".mixin.lootr.", new Compat("lootr", "lootr", true),
-        ".mixin.villagerretaliation.", new Compat("villagerretaliation", "villagerretaliation", false));
+        ".mixin.villagerretaliation.", new Compat("villagerretaliation", "villagerretaliation", false),
+        ".mixin.irons.", new Compat("irons_spellbooks", "ironsspellbooks", false),
+        ".mixin.relics.", new Compat("relics", "relics", true));
 
     private static final Map<String, String> FEATURE_MIXINS = Map.of(
         ".mixin.BrushableBlockEntityMixin", "archaeology",
         ".mixin.TrialSpawnerMixin", "trialSpawners",
         ".mixin.TrialSpawnerDataAccessor", "trialSpawners",
-        ".mixin.EnchantedItemTriggerMixin", "enchantingTable");
+        ".mixin.EnchantedItemTriggerMixin", "enchantingTable",
+        ".mixin.VillagerPricesMixin", "villagerDiscount");
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName)

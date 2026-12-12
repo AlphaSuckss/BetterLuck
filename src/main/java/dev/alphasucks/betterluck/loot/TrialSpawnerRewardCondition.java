@@ -21,6 +21,6 @@ public record TrialSpawnerRewardCondition() implements LootItemCondition
     @Override
     public boolean test(LootContext context)
     {
-        return SpawnerRewards.current(context.getLevel()) != null;
+        return SpawnerRewards.isRewardTable(context.getLevel(), context.getQueriedLootTableId());
     }
 }
