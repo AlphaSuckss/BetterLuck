@@ -178,6 +178,34 @@ public final class BLConfig
     public static final ModConfigSpec.DoubleValue IAF_ROLL_PER_LUCK;
     public static final ModConfigSpec.DoubleValue IAF_ROLL_MAX;
 
+    // ---------------------------------------------------------------- Ex Deorum
+    public static final ModConfigSpec.BooleanValue EXD_ENABLED;
+    public static final ModConfigSpec.BooleanValue EXD_SIEVING;
+    public static final ModConfigSpec.DoubleValue EXD_SIEVE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue EXD_SIEVE_MAX;
+    public static final ModConfigSpec.BooleanValue EXD_HAMMERING;
+    public static final ModConfigSpec.DoubleValue EXD_HAMMER_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue EXD_HAMMER_MAX;
+    public static final ModConfigSpec.BooleanValue EXD_CROOKING;
+    public static final ModConfigSpec.DoubleValue EXD_CROOK_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue EXD_CROOK_MAX;
+
+    // ---------------------------------------------------------------- The Aether
+    public static final ModConfigSpec.BooleanValue AETHER_ENABLED;
+    public static final ModConfigSpec.BooleanValue AETHER_HOLYSTONE;
+    public static final ModConfigSpec.DoubleValue AETHER_AMBROSIUM_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue AETHER_AMBROSIUM_MAX;
+    public static final ModConfigSpec.BooleanValue AETHER_CANDY_CANE;
+    public static final ModConfigSpec.BooleanValue AETHER_PIG_SLAYER;
+    public static final ModConfigSpec.DoubleValue AETHER_ROLL_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue AETHER_ROLL_MAX;
+    public static final ModConfigSpec.BooleanValue AETHER_SHEEPUFF;
+    public static final ModConfigSpec.DoubleValue AETHER_WOOL_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue AETHER_WOOL_MAX;
+    public static final ModConfigSpec.BooleanValue AETHER_GOLDEN_AMBER;
+    public static final ModConfigSpec.DoubleValue AETHER_AMBER_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue AETHER_AMBER_MAX;
+
     // ---------------------------------------------------------------- debug
     public static final ModConfigSpec.BooleanValue DEBUG_LOG;
 
@@ -259,7 +287,11 @@ public final class BLConfig
                 // One gorgon and one hydra per structure: their unique drops stay unique.
                 "iceandfire:gorgon_head",
                 "iceandfire:hydra_heart",
-                "iceandfire:hydra_skull"
+                "iceandfire:hydra_skull",
+                "aether:bronze_dungeon_key",
+                "aether:silver_dungeon_key",
+                "aether:gold_dungeon_key",
+                "aether:life_shard"
             ), () -> "minecraft:stone", BLConfig::isResourceLocation);
         LOOT_BLACKLISTED_TABLES = b.comment("Loot tables (regular expressions on the table id) that never get extra rolls.",
                 "Example: \"^mvs:.*\" skips every table in the mvs namespace.")
@@ -495,6 +527,49 @@ public final class BLConfig
         IAF_ROLL_PER_LUCK = b.comment("For the troll, hippocampus, cockatrice egg and pixie rolls: chance per luck point that a miss counts as a",
             "hit. Bad luck makes a hit count as a miss instead.").translation(KEY + "rollPerLuck").defineInRange("rollPerLuck", 0.03, 0.0, 1.0);
         IAF_ROLL_MAX = b.comment("Highest chance.").translation(KEY + "rollMax").defineInRange("rollMax", 0.3, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Ex Deorum compat. Only does anything when Ex Deorum is installed. Only players count: mechanical sieves and",
+            "hammers, and fake players such as deployers, get no luck. Luck adds to Fortune, never replaces it.")
+            .translation(KEY + "exdeorum").push("exdeorum");
+        EXD_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        EXD_SIEVING = b.comment("Sieving by hand: each result may be rolled a second time, like a Fortune level on the mesh does.")
+            .translation(KEY + "sieving").define("sieving", true);
+        EXD_SIEVE_PER_LUCK = b.comment("Chance per luck point of a second roll of each sieve result (one Fortune level on a mesh is 0.3).")
+            .translation(KEY + "sievePerLuck").defineInRange("sievePerLuck", 0.03, 0.0, 1.0);
+        EXD_SIEVE_MAX = b.comment("Highest second roll chance.").translation(KEY + "sieveMax").defineInRange("sieveMax", 0.3, 0.0, 1.0);
+        EXD_HAMMERING = b.comment("Hammering: a chance of one more of the hammer's result.").translation(KEY + "hammering").define("hammering", true);
+        EXD_HAMMER_PER_LUCK = b.comment("Chance per luck point of one more result from a hammered block.")
+            .translation(KEY + "hammerPerLuck").defineInRange("hammerPerLuck", 0.02, 0.0, 1.0);
+        EXD_HAMMER_MAX = b.comment("Highest chance.").translation(KEY + "hammerMax").defineInRange("hammerMax", 0.2, 0.0, 1.0);
+        EXD_CROOKING = b.comment("Crooking leaves: the chances of silkworms, string and the other crook drops go up.")
+            .translation(KEY + "crooking").define("crooking", true);
+        EXD_CROOK_PER_LUCK = b.comment("How much more likely each crook drop gets per luck point (0.05 = 5% more likely).")
+            .translation(KEY + "crookPerLuck").defineInRange("crookPerLuck", 0.05, 0.0, 10.0);
+        EXD_CROOK_MAX = b.comment("Most luck can add (0.5 = half again as likely).").translation(KEY + "crookMax").defineInRange("crookMax", 0.5, 0.0, 10.0);
+        b.pop();
+
+        b.comment("The Aether compat. Only does anything when The Aether is installed. Its dungeon chests get chest luck, its bosses",
+            "count as bosses, and its dungeon keys and Life Shards are on the item blacklist.").translation(KEY + "aether").push("aether");
+        AETHER_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        AETHER_HOLYSTONE = b.comment("Holystone tools and weapons: luck may give another try at the ambrosium shard they sometimes drop.")
+            .translation(KEY + "holystone").define("holystone", true);
+        AETHER_AMBROSIUM_PER_LUCK = b.comment("Chance per luck point of another ambrosium try (1.0 = always, which doubles the chance).")
+            .translation(KEY + "ambrosiumPerLuck").defineInRange("ambrosiumPerLuck", 0.1, 0.0, 1.0);
+        AETHER_AMBROSIUM_MAX = b.comment("Highest chance.").translation(KEY + "ambrosiumMax").defineInRange("ambrosiumMax", 1.0, 0.0, 1.0);
+        AETHER_CANDY_CANE = b.comment("The Candy Cane Sword drops a candy cane more often (normally 1 in 2).").translation(KEY + "candyCane").define("candyCane", true);
+        AETHER_PIG_SLAYER = b.comment("The Pig Slayer doubles pig drops more often (normally 1 in 4).").translation(KEY + "pigSlayer").define("pigSlayer", true);
+        AETHER_ROLL_PER_LUCK = b.comment("For the Candy Cane Sword and Pig Slayer rolls: chance per luck point that a miss counts as a hit. Bad luck",
+            "makes a hit count as a miss instead.").translation(KEY + "rollPerLuck").defineInRange("rollPerLuck", 0.03, 0.0, 1.0);
+        AETHER_ROLL_MAX = b.comment("Highest chance.").translation(KEY + "rollMax").defineInRange("rollMax", 0.3, 0.0, 1.0);
+        AETHER_SHEEPUFF = b.comment("Shearing a Sheepuff with shears: luck may roll the wool count twice and keep the better roll (bad luck keeps",
+            "the worse).").translation(KEY + "sheepuffWool").define("sheepuffWool", true);
+        AETHER_WOOL_PER_LUCK = b.comment("Chance per luck point of the second roll.").translation(KEY + "woolPerLuck").defineInRange("woolPerLuck", 0.05, 0.0, 1.0);
+        AETHER_WOOL_MAX = b.comment("Highest chance.").translation(KEY + "woolMax").defineInRange("woolMax", 0.5, 0.0, 1.0);
+        AETHER_GOLDEN_AMBER = b.comment("Stripping Golden Oak with an axe: luck may give a second roll of golden amber.")
+            .translation(KEY + "goldenAmber").define("goldenAmber", true);
+        AETHER_AMBER_PER_LUCK = b.comment("Chance per luck point of the second roll.").translation(KEY + "amberPerLuck").defineInRange("amberPerLuck", 0.05, 0.0, 1.0);
+        AETHER_AMBER_MAX = b.comment("Highest chance.").translation(KEY + "amberMax").defineInRange("amberMax", 0.5, 0.0, 1.0);
         b.pop();
 
         b.translation(KEY + "debug").push("debug");

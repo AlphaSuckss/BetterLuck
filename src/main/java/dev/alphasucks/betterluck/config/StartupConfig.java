@@ -30,6 +30,8 @@ public final class StartupConfig
         new Entry("compat", "relics", "Relics compat (luck when rerolling a relic's ability stats)."),
         new Entry("compat", "tensura", "Tensura: Reincarnated compat (engravings, skill chances, learning, summoning, reincarnation, praying path, crits)."),
         new Entry("compat", "iceandfire", "Ice and Fire compat (dragon harvests, troll weapons, hippocampus taming, cockatrice eggs, pixies)."),
+        new Entry("compat", "exdeorum", "Ex Deorum compat (sieving, hammering and crooking by hand)."),
+        new Entry("compat", "aether", "The Aether compat (Holystone ambrosium, Candy Cane Sword, Pig Slayer, Sheepuff wool, golden amber)."),
         new Entry("features", "archaeology", "The archaeology bonus find (hooks into brushing)."),
         new Entry("features", "trialSpawners", "Luck for trial spawner rewards (hooks into trial spawners)."),
         new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."),

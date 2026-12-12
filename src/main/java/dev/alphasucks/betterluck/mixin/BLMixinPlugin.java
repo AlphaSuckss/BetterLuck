@@ -27,7 +27,9 @@ public final class BLMixinPlugin implements IMixinConfigPlugin
         Map.entry(".mixin.irons.", new Compat("irons_spellbooks", "ironsspellbooks", false)),
         Map.entry(".mixin.relics.", new Compat("relics", "relics", true)),
         Map.entry(".mixin.tensura.", new Compat("tensura", "tensura", false)),
-        Map.entry(".mixin.iceandfire.", new Compat("iceandfire", "iceandfire", true)));
+        Map.entry(".mixin.iceandfire.", new Compat("iceandfire", "iceandfire", true)),
+        Map.entry(".mixin.exdeorum.", new Compat("exdeorum", "exdeorum", false)),
+        Map.entry(".mixin.aether.", new Compat("aether", "aether", true)));
 
     private static final Map<String, String> FEATURE_MIXINS = Map.of(
         ".mixin.BrushableBlockEntityMixin", "archaeology",

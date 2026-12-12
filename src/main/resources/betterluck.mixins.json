@@ -46,7 +46,18 @@
     "tensura.TensuraSummonDaemonMixin",
     "tensura.TensuraSummonOtherworlderMixin",
     "tensura.TensuraReincarnationMixin",
-    "tensura.TensuraPrayingPathMixin"
+    "tensura.TensuraPrayingPathMixin",
+    "exdeorum.ExdSieveUseMixin",
+    "exdeorum.ExdSieveRollMixin",
+    "exdeorum.ExdHammerMixin",
+    "exdeorum.ExdCrookMixin",
+    "aether.AetherHolystoneSwordMixin",
+    "aether.AetherHolystoneToolMixin",
+    "aether.AetherCandyCaneMixin",
+    "aether.AetherPigSlayerMixin",
+    "aether.AetherShearsMixin",
+    "aether.AetherSheepuffMixin",
+    "aether.AetherGoldenAmberMixin"
   ],
   "client": [
     "overgeared.OGMinigameMixin"

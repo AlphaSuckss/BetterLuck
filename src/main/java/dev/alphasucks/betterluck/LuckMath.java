@@ -44,6 +44,12 @@ public final class LuckMath
         return 0;
     }
 
+    public static boolean luckyHit(boolean hit, @Nullable Player player, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max,
+        net.minecraft.util.RandomSource random, String what)
+    {
+        return luckyZero(hit ? 0 : 1, player, perLuck, max, random, what) == 0;
+    }
+
     public static int luckyZero(int roll, @Nullable Player player, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max,
         net.minecraft.util.RandomSource random, String what)
     {

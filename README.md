@@ -6,7 +6,7 @@ A NeoForge 1.21.1 mod that makes the **Luck** attribute actually do something. B
 [Useful Luck](https://www.curseforge.com/minecraft/mc-mods/useful-luck) by azukaar (MIT). It keeps Useful Luck's
 extra loot rolls and adds luck support for **Overgeared**, **Locks Reforged**, **MineVegas Casino**, **Cobblemon**,
 **Farmer's Delight**, **Bountiful**, **Kingdoms: Villager Retaliation**, **Iron's Spells 'n Spellbooks**, **Relics**,
-**Tensura: Reincarnated**, **Ice and Fire**, **Curios** and **Accessories**. Luck also helps at the enchanting table, in archaeology, with trial spawners and with
+**Tensura: Reincarnated**, **Ice and Fire**, **Ex Deorum**, **The Aether**, **Curios** and **Accessories**. Luck also helps at the enchanting table, in archaeology, with trial spawners and with
 villager prices, and your luck is shown on screen.
 
 Anything that changes your luck counts: Luck and Bad Luck potions, gear and other mods.
@@ -189,6 +189,28 @@ Tensura's chests, mob drops and archaeology already get the usual extra rolls, a
   get chest luck. Extra rolls
   never add a Gorgon Head, Hydra Heart or Hydra Skull (they're on the item blacklist).
 
+## Ex Deorum
+
+Only players working by hand count: mechanical sieves and hammers, and fake players such as deployers, get no luck. Luck
+adds to Fortune, it doesn't replace it.
+
+- **Sieving:** each sieve result may be rolled a second time, the way a Fortune level on the mesh does: 3% per luck,
+  up to 30% (one Fortune level is 30%).
+- **Hammering:** a chance of one more of the hammer's result: 2% per luck, up to 20%.
+- **Crooking:** silkworm, string and the other crook drops get 5% more likely per luck, up to half again as likely.
+
+## The Aether
+
+- **Holystone tools and weapons:** each time they try for an ambrosium shard, luck may give another try by the same
+  rules: 10% per luck, up to always (which doubles the chance).
+- **Candy Cane Sword and Pig Slayer:** their candy cane drop (1 in 2) and doubled pig drops (1 in 4) can turn from a
+  miss into a hit: 3% per luck, up to 30%.
+- **Sheepuff wool:** shearing may roll the wool count twice and keep the better roll: 5% per luck, up to 50%.
+- **Golden amber:** stripping Golden Oak may roll its golden amber a second time: 5% per luck, up to 50%.
+- Its dungeon chests get chest luck and its three bosses count as bosses. Extra rolls never add a dungeon key (a spare
+  would open another dungeon's reward chest) or a Life Shard (each one raises max health for good); both are on the
+  item blacklist.
+
 ## Curios and Accessories
 
 A plain vanilla **Rabbit's Foot** can be worn in the charm slot for +1 luck (you can change the amount or turn it
@@ -219,8 +241,9 @@ casino odds, a deal that favours the dealer, narrower forging zones, a chance of
 pick wear. Shinies get rarer, cutting board bonuses shrink, villagers charge more, Iron's scrolls come out at lower
 levels and relic rerolls get less relic luck. Tensura engravings can drop a rarity step and curse more often, learning
 keeps the worse roll, skill and summon chances fall and Praying Path spirits come out weaker. Ice and Fire's troll,
-hippocampus, cockatrice egg and pixie rolls can turn a hit into a miss. Bad luck never takes loot away, so dragon
-harvests are unchanged.
+hippocampus, cockatrice egg and pixie rolls, and The Aether's Candy Cane Sword and Pig Slayer rolls, can turn a hit into
+a miss, and Sheepuff wool keeps the worse roll. Bad luck never takes loot away, so dragon harvests, sieves,
+hammers, crooks, ambrosium and golden amber are unchanged.
 
 ## Config
 
@@ -240,15 +263,16 @@ structure mod's extra chest loot, add its namespace to `blacklistedLootTables` (
 `debug.logLuckRolls` logs every luck calculation, for testing.
 
 If you need Better Luck to not touch a mod or game feature at all, for example because another mod's update clashes
-with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells, Relics, Tensura and Ice and Fire included) and for
+with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells, Relics, Tensura, Ice and Fire, Ex Deorum and The Aether
+included) and for
 the archaeology, trial spawner, enchanting table and villager discount hooks. It's read once at startup, so restart the game after changing it.
 
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.168 or newer.
 - Optional: Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms:
-  Villager Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, Ice and Fire, Curios, Accessories.
-  None of them are needed.
+  Villager Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, Ice and Fire, Ex Deorum, The Aether,
+  Curios, Accessories. None of them are needed.
 - Don't install it alongside Useful Luck. Better Luck already does everything Useful Luck does.
 
 ## Credits and license
@@ -257,8 +281,8 @@ the archaeology, trial spawner, enchanting table and villager discount hooks. It
 - The clover icon is `clover-fill` from [Keyline Icons](https://github.com/keyline-icons/keyline-icons), MIT License
   (notice in [LICENSE-keyline-icons.txt](src/main/resources/LICENSE-keyline-icons.txt)), recoloured with a green gradient.
 - Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms: Villager
-  Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, ManasCore, Ice and Fire, Curios, Accessories and the
-  other mods named here belong to their
+  Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, ManasCore, Ice and Fire, Ex Deorum, The Aether, Curios,
+  Accessories and the other mods named here belong to their
   authors. Better Luck includes no code from them; it only hooks into them when they're installed.
 - Better Luck is MIT licensed. See [LICENCE](LICENCE).
 

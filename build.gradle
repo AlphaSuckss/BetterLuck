@@ -63,6 +63,12 @@ def compat = [
                                    'SmartBrainLib-neoforge-1.21.1-1.16.11.jar', 'TerraBlender-neoforge-1.21.1-4.1.0.8.jar']],
         iceandfire    : [compile: ['IceAndFireCE-2.2.2-1.21.1-neoforge.jar', 'uranus-2.4.1-bugfix-1.21.1-neoforge.jar'],
                          runtime: ['jupiter-2.3.7-1.21.1-neoforge.jar', 'architectury-13.0.12-neoforge.jar']],
+        // Ex Deorum's hooks are @Pseudo with vanilla types; the jar only gates the build and the test runs.
+        exdeorum      : [compile: ['exdeorum-3.12.jar']],
+        // The Aether jar bundles Accessories (beta.48, whose client mixin fails in dev; the newer jar here replaces it) and
+        // Cumulus; owo-lib is needed alongside it.
+        aether        : [compile: ['aether-1.21.1-1.5.10-neoforge.jar'],
+                         runtime: ['owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar', 'accessories-neoforge-1.1.0-beta.54+1.21.1.jar']],
         // Archaeology bonus finds from Lootr's per-player brushable blocks.
         lootr         : [compile: ['lootr-neoforge-1.21.1-1.11.38.127.jar']],
         // No Better Luck code for these: loaded only to test that they work alongside it.
