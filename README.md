@@ -1,3 +1,5 @@
+<img src="src/main/resources/betterluck.png" alt="" width="96" height="96" align="right" />
+
 # Better Luck
 
 A NeoForge 1.21.1 mod that makes the **Luck** attribute actually do something. Better Luck is based on
@@ -150,6 +152,8 @@ runs when its mod is installed. `debug.logLuckRolls` logs every luck calculation
 ## Credits and license
 
 - Based on Useful Luck by azukaar, MIT License.
+- The clover icon is `clover-fill` from [Keyline Icons](https://github.com/keyline-icons/keyline-icons), MIT License
+  (notice in [LICENSE-keyline-icons.txt](src/main/resources/LICENSE-keyline-icons.txt)), recoloured with a green gradient.
 - Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Curios and Accessories belong
   to their authors. Better Luck includes no code from them; it
   only hooks into them when they're installed.

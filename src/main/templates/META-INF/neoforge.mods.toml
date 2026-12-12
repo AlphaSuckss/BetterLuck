@@ -8,7 +8,8 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
-credits="Built on Useful Luck by azukaar (MIT)."
+logoFile="betterluck.png"
+credits="Built on Useful Luck by azukaar (MIT). Clover icon from Keyline Icons (MIT)."
 description='''${mod_description}'''
 
 [[mixins]]
