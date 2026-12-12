@@ -25,6 +25,7 @@ public final class StartupConfig
         new Entry("compat", "curios", "Curios compat (the Rabbit's Foot charm)."),
         new Entry("compat", "accessories", "Accessories compat (the Rabbit's Foot charm)."),
         new Entry("compat", "lootr", "Lootr compat (archaeology bonus finds from Lootr's brushable blocks)."),
+        new Entry("compat", "villagerretaliation", "Villager Retaliation compat (luck on quest rewards)."),
         new Entry("features", "archaeology", "The archaeology bonus find (hooks into brushing)."),
         new Entry("features", "trialSpawners", "Luck for trial spawner rewards (hooks into trial spawners)."),
         new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."));

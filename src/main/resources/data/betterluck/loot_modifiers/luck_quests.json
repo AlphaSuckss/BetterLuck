@@ -2,6 +2,17 @@
   "type": "betterluck:luck_modifier",
   "profile": "quests",
   "conditions": [
-    { "condition": "betterluck:loot_table_match", "loot_table_id": "^villagerretaliation:quest/.*" }
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "betterluck:quest_reward"
+        },
+        {
+          "condition": "betterluck:loot_table_match",
+          "loot_table_id": "^villagerretaliation:quest/.*"
+        }
+      ]
+    }
   ]
 }

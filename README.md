@@ -128,8 +128,8 @@ to the item rewards when you cash a bounty in: +5% per luck, up to +50%.
 
 ## Kingdoms: Villager Retaliation
 
-Quest rewards are rolled from loot tables with your luck, so they get the extra rolls in the quest rewards row above.
-Villager drops from its profession tables count as mob drops.
+Quest rewards are rolled with your luck, so they get the extra rolls in the quest rewards row above. That covers both
+the reward tables written inside its quest files and any loot table a quest points to. Villager drops from its profession tables count as mob drops.
 
 ## Curios and Accessories
 
@@ -170,7 +170,7 @@ structure mod's extra chest loot, add its namespace to `blacklistedLootTables` (
 `debug.logLuckRolls` logs every luck calculation, for testing.
 
 If you need Better Luck to not touch a mod or game feature at all, for example because another mod's update clashes
-with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr included) and for the archaeology,
+with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr and Villager Retaliation included) and for the archaeology,
 trial spawner and enchanting table hooks. It's read once at startup, so restart the game after changing it.
 
 ## Requirements

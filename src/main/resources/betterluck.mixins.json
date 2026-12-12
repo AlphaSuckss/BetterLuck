@@ -26,7 +26,8 @@
     "farmersdelight.FDCuttingBoardMixin",
     "farmersdelight.FDChanceResultMixin",
     "bountiful.BountifulRewardMixin",
-    "lootr.LootrBrushableMixin"
+    "lootr.LootrBrushableMixin",
+    "villagerretaliation.VRQuestRewardMixin"
   ],
   "client": [
     "overgeared.OGMinigameMixin"

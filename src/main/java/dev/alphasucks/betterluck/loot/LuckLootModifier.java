@@ -80,7 +80,9 @@ public class LuckLootModifier extends LootModifier
     {
         if (Rerolls.active() || !LuckMath.ready() || !BLConfig.LOOT_ENABLED.get() || !this.profile.enabled.get())
             return generatedLoot;
-        ResourceLocation tableId = context.getQueriedLootTableId();
+        // A Villager Retaliation quest reward usually has no loot table id of its own: use the reward's id and table.
+        QuestRewards.Quest quest = this.profile == BLConfig.QUESTS ? QuestRewards.current(context.getLevel()) : null;
+        ResourceLocation tableId = quest != null ? quest.id() : context.getQueriedLootTableId();
         if (tableId == null || BLConfig.isTableBlacklisted(tableId) || context.getLevel().getServer() == null)
             return generatedLoot;
 
@@ -108,10 +110,13 @@ public class LuckLootModifier extends LootModifier
         if (extra <= 0)
             return generatedLoot;
 
-        LootTable table = context.getLevel().getServer().reloadableRegistries()
-            .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, tableId));
+        LootTable table = quest != null && quest.table() != null ? quest.table()
+            : context.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, tableId));
         if (table == LootTable.EMPTY)
+        {
+            LuckMath.debug("{}: no loot table to roll again, skipping", tableId);
             return generatedLoot;
+        }
         LootParams params = Rerolls.paramsFor(table, context);
         if (params == null)
         {

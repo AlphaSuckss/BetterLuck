@@ -22,7 +22,8 @@ public final class BLMixinPlugin implements IMixinConfigPlugin
         ".mixin.minevegas.", new Compat("roulettecasino", "minevegas", false),
         ".mixin.farmersdelight.", new Compat("farmersdelight", "farmersdelight", false),
         ".mixin.bountiful.", new Compat("bountiful", "bountiful", false),
-        ".mixin.lootr.", new Compat("lootr", "lootr", true));
+        ".mixin.lootr.", new Compat("lootr", "lootr", true),
+        ".mixin.villagerretaliation.", new Compat("villagerretaliation", "villagerretaliation", false));
 
     private static final Map<String, String> FEATURE_MIXINS = Map.of(
         ".mixin.BrushableBlockEntityMixin", "archaeology",

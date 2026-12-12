@@ -64,6 +64,9 @@ def compat = [
         artifacts     : [runtime: ['artifacts-neoforge-13.2.5.jar']],
         // Has its own hook in the brushing code; tested alongside Better Luck's archaeology hook.
         wab           : [runtime: ['wan_ancient_beasts-neoforge_1.21.1_1.4.3.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar']],
+        // Quest rewards (luck_quests.json) and profession mob loot (luck_entities.json) are plain loot tables.
+        villagerretaliation: [runtime: ['villager_retaliation-neoforge-1.21.1-1.0.0-beta.13-hotfix.1.jar', 'architectury-13.0.12-neoforge.jar',
+                                        'toucanlib-neoforge-1.21.1-1.0.0.jar', 'owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar']],
 ]
 def testMods = project.findProperty('test_mods')?.toString()?.split(',')?.collect { it.trim() } as Set
 def compileJars = [] as Set

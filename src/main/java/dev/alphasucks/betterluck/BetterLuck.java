@@ -14,6 +14,7 @@ import dev.alphasucks.betterluck.config.StartupConfig;
 import dev.alphasucks.betterluck.loot.EnchantUpgradeModifier;
 import dev.alphasucks.betterluck.loot.LootTableMatchCondition;
 import dev.alphasucks.betterluck.loot.LuckLootModifier;
+import dev.alphasucks.betterluck.loot.QuestRewardCondition;
 import dev.alphasucks.betterluck.loot.TrialSpawnerRewardCondition;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
@@ -48,6 +49,8 @@ public final class BetterLuck
         LOOT_CONDITIONS.register("loot_table_match", () -> LootTableMatchCondition.TYPE);
     public static final Supplier<LootItemConditionType> TRIAL_SPAWNER_REWARD =
         LOOT_CONDITIONS.register("trial_spawner_reward", () -> TrialSpawnerRewardCondition.TYPE);
+    public static final Supplier<LootItemConditionType> QUEST_REWARD =
+        LOOT_CONDITIONS.register("quest_reward", () -> QuestRewardCondition.TYPE);
 
     public BetterLuck(IEventBus modBus, ModContainer container)
     {
