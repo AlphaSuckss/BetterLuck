@@ -48,7 +48,7 @@ public class EnchantUpgradeModifier extends LootModifier
         {
             if (locksHandled && "locks".equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()))
                 continue;
-            if (EnchantUpgrade.tryOverMax(stack, context.getRandom(), overMax))
+            if (EnchantUpgrade.tryOverMax(stack, context.getRandom(), overMax, BLConfig.ENCHANT_UPGRADE_LEVELS_PAST_MAX.get()) > 0)
                 LuckMath.debug("enchant over max on {}", stack);
             if (EnchantUpgrade.tryUpgrade(stack, context.getRandom(), chance))
                 LuckMath.debug("enchant upgrade on {}", stack);

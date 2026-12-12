@@ -99,6 +99,7 @@
   "betterluck.configuration.maxChance": "Max Chance",
   "betterluck.configuration.maxCountedLuck": "Max Counted Luck",
   "betterluck.configuration.maxExtraRolls": "Max Extra Rolls",
+  "betterluck.configuration.maxLevelsPastMax": "Max Levels Past Max",
   "betterluck.configuration.minevegas": "MineVegas Casino",
   "betterluck.configuration.negativeLuckPenalties": "Negative Luck Penalties",
   "betterluck.configuration.offsetX": "Offset X",

@@ -43,6 +43,7 @@ public final class BLConfig
     public static final ModConfigSpec.BooleanValue ENCHANT_UPGRADE_OVER_MAX;
     public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_OVER_MAX_PER_LUCK;
     public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_OVER_MAX_MAX;
+    public static final ModConfigSpec.IntValue ENCHANT_UPGRADE_LEVELS_PAST_MAX;
 
     // ---------------------------------------------------------------- overgeared
     public static final ModConfigSpec.BooleanValue OG_ENABLED;
@@ -100,6 +101,7 @@ public final class BLConfig
     public static final ModConfigSpec.BooleanValue ENCHANTING_OVER_MAX;
     public static final ModConfigSpec.DoubleValue ENCHANTING_OVER_MAX_PER_LUCK;
     public static final ModConfigSpec.DoubleValue ENCHANTING_OVER_MAX_MAX;
+    public static final ModConfigSpec.IntValue ENCHANTING_LEVELS_PAST_MAX;
 
     // ---------------------------------------------------------------- archaeology
     public static final ModConfigSpec.BooleanValue ARCHAEOLOGY_ENABLED;
@@ -317,13 +319,15 @@ public final class BLConfig
         ENCHANT_UPGRADE_PER_LUCK = b.comment("Chance per luck point for each enchanted item.")
             .translation(KEY + "chancePerLuck").defineInRange("chancePerLuck", 0.02, 0.0, 1.0);
         ENCHANT_UPGRADE_MAX = b.comment("Highest chance.").translation(KEY + "maxChance").defineInRange("maxChance", 0.25, 0.0, 1.0);
-        ENCHANT_UPGRADE_OVER_MAX = b.comment("A separate roll: luck may take an enchantment that is at its max level one level past it (Sharpness V",
-            "to VI). Never more than one past, and never curses or one-level enchantments like Mending. Also used for Locks",
-            "Reforged loot.").translation(KEY + "overMax").define("overMax", true);
+        ENCHANT_UPGRADE_OVER_MAX = b.comment("A separate roll: luck may take an enchantment that is at its max level past it (Sharpness V to VI), up to",
+            "maxLevelsPastMax. Never curses or one-level enchantments like Mending. Also used for Locks Reforged loot.").translation(KEY + "overMax").define("overMax", true);
         ENCHANT_UPGRADE_OVER_MAX_PER_LUCK = b.comment("Chance per luck point of going one level past the max.")
             .translation(KEY + "overMaxChancePerLuck").defineInRange("overMaxChancePerLuck", 0.01, 0.0, 1.0);
         ENCHANT_UPGRADE_OVER_MAX_MAX = b.comment("Highest chance of going one level past the max.")
             .translation(KEY + "overMaxChanceMax").defineInRange("overMaxChanceMax", 0.1, 0.0, 1.0);
+        ENCHANT_UPGRADE_LEVELS_PAST_MAX = b.comment("How many levels past the max an enchantment can go. Above 1, each success rolls the same chance again for another",
+            "level, so every further level is rarer (at a 10% chance: +1 is 1 in 10, +2 is 1 in 100).")
+            .translation(KEY + "maxLevelsPastMax").defineInRange("maxLevelsPastMax", 1, 1, 10);
         b.pop();
         b.pop();
 
@@ -402,13 +406,16 @@ public final class BLConfig
         ENCHANTING_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
         ENCHANTING_PER_LUCK = b.comment("Chance per luck point.").translation(KEY + "upgradeChancePerLuck").defineInRange("upgradeChancePerLuck", 0.03, 0.0, 1.0);
         ENCHANTING_MAX = b.comment("Highest chance.").translation(KEY + "upgradeChanceMax").defineInRange("upgradeChanceMax", 0.3, 0.0, 1.0);
-        ENCHANTING_OVER_MAX = b.comment("A separate roll: luck may take an enchantment that came out at its max level one level past it (Sharpness",
-            "V to VI). Never more than one past, and never curses or one-level enchantments like Mending.")
+        ENCHANTING_OVER_MAX = b.comment("A separate roll: luck may take an enchantment that came out at its max level past it (Sharpness V to VI),",
+            "up to maxLevelsPastMax. Never curses or one-level enchantments like Mending.")
             .translation(KEY + "overMax").define("overMax", true);
         ENCHANTING_OVER_MAX_PER_LUCK = b.comment("Chance per luck point of going one level past the max.")
             .translation(KEY + "overMaxChancePerLuck").defineInRange("overMaxChancePerLuck", 0.01, 0.0, 1.0);
         ENCHANTING_OVER_MAX_MAX = b.comment("Highest chance of going one level past the max.")
             .translation(KEY + "overMaxChanceMax").defineInRange("overMaxChanceMax", 0.1, 0.0, 1.0);
+        ENCHANTING_LEVELS_PAST_MAX = b.comment("How many levels past the max an enchantment can go. Above 1, each success rolls the same chance again for another",
+            "level, so every further level is rarer (at a 10% chance: +1 is 1 in 10, +2 is 1 in 100).")
+            .translation(KEY + "maxLevelsPastMax").defineInRange("maxLevelsPastMax", 1, 1, 10);
         b.pop();
 
         b.comment("Archaeology: when you finish brushing suspicious sand, gravel or a modded brushable block, luck may",

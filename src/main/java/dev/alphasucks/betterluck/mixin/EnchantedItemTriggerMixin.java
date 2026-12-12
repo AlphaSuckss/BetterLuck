@@ -21,9 +21,13 @@ public abstract class EnchantedItemTriggerMixin
         if (!LuckMath.ready() || !BLConfig.ENCHANTING_ENABLED.get())
             return;
         // Over-max first, so it only takes an enchantment the table itself gave at its max level.
-        if (BLConfig.ENCHANTING_OVER_MAX.get() && EnchantUpgrade.tryOverMax(item, player.getRandom(),
-            LuckMath.positive(LuckMath.of(player), BLConfig.ENCHANTING_OVER_MAX_PER_LUCK, BLConfig.ENCHANTING_OVER_MAX_MAX)))
-            LuckMath.debug("enchanting table over max for {}: {}", player.getScoreboardName(), item);
+        if (BLConfig.ENCHANTING_OVER_MAX.get())
+        {
+            int added = EnchantUpgrade.tryOverMax(item, player.getRandom(), LuckMath.positive(LuckMath.of(player),
+                BLConfig.ENCHANTING_OVER_MAX_PER_LUCK, BLConfig.ENCHANTING_OVER_MAX_MAX), BLConfig.ENCHANTING_LEVELS_PAST_MAX.get());
+            if (added > 0)
+                LuckMath.debug("enchanting table over max for {}: +{} on {}", player.getScoreboardName(), added, item);
+        }
         double chance = LuckMath.positive(LuckMath.of(player), BLConfig.ENCHANTING_PER_LUCK, BLConfig.ENCHANTING_MAX);
         if (EnchantUpgrade.tryUpgrade(item, player.getRandom(), chance))
             LuckMath.debug("enchanting table upgrade for {}: {}", player.getScoreboardName(), item);
