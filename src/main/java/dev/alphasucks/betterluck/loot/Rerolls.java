@@ -27,12 +27,21 @@ public final class Rerolls
     public static LootParams paramsFor(LootTable table, LootContext context)
     {
         LootContextParamSet set = table.getParamSet();
-        LootParams.Builder builder = new LootParams.Builder((ServerLevel) context.getLevel()).withLuck(1.0f);
-        for (LootContextParam<?> param : set.getAllowed())
-            copy(context, builder, param);
+        boolean complete = true;
         for (LootContextParam<?> param : set.getRequired())
             if (!context.hasParam(param))
-                return null;
+                complete = false;
+        if (!complete)
+        {
+            LootContextParamSet.Builder present = LootContextParamSet.builder();
+            for (LootContextParam<?> param : set.getAllowed())
+                if (context.hasParam(param))
+                    present.optional(param);
+            set = present.build();
+        }
+        LootParams.Builder builder = new LootParams.Builder((ServerLevel) context.getLevel()).withLuck(context.getLuck());
+        for (LootContextParam<?> param : set.getAllowed())
+            copy(context, builder, param);
         try
         {
             return builder.create(set);

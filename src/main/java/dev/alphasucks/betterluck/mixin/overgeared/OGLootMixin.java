@@ -24,7 +24,7 @@ public abstract class OGLootMixin
     {
         if (!OvergearedLuck.on())
             return;
-        double chance = LuckMath.signed(LuckMath.lootLuck(context, false), BLConfig.OG_LOOT_BUMP_PER_LUCK, BLConfig.OG_LOOT_BUMP_MAX);
+        double chance = !BLConfig.OG_LOOT_BUMP.get() ? 0 : LuckMath.signed(LuckMath.lootLuck(context, false), BLConfig.OG_LOOT_BUMP_PER_LUCK, BLConfig.OG_LOOT_BUMP_MAX);
         if (chance == 0)
             return;
         for (ItemStack stack : cir.getReturnValue())

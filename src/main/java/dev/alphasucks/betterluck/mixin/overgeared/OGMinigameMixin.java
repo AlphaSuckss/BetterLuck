@@ -24,7 +24,7 @@ public abstract class OGMinigameMixin
         double luck = LuckMath.of(mc.player);
         int perfect = (int) Math.round(LuckMath.signed(luck, BLConfig.OG_PERFECT_ZONE_PER_LUCK, BLConfig.OG_PERFECT_ZONE_MAX));
         int good = (int) Math.round(LuckMath.signed(luck, BLConfig.OG_GOOD_ZONE_PER_LUCK, BLConfig.OG_GOOD_ZONE_MAX));
-        if (perfect == 0 && good == 0)
+        if ((perfect == 0 && good == 0) || !BLConfig.OG_ZONES.get())
             return;
 
         int[] p = resize(AnvilMinigameEvents.perfectZoneStart, AnvilMinigameEvents.perfectZoneEnd, perfect, 2);

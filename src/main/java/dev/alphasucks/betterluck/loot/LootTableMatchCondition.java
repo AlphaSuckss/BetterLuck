@@ -1,5 +1,7 @@
 package dev.alphasucks.betterluck.loot;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 import com.mojang.serialization.Codec;
@@ -11,8 +13,14 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
-public record LootTableMatchCondition(Pattern pattern) implements LootItemCondition
+public record LootTableMatchCondition(Pattern pattern, Map<ResourceLocation, Boolean> cache) implements LootItemCondition
 {
+    public LootTableMatchCondition(Pattern pattern)
+    {
+        // Each table id is matched once; conditions are rebuilt on every datapack reload, so the cache stays fresh.
+        this(pattern, new ConcurrentHashMap<>());
+    }
+
     private static final Codec<Pattern> PATTERN = Codec.STRING.comapFlatMap(s -> {
         try
         {
@@ -38,6 +46,6 @@ public record LootTableMatchCondition(Pattern pattern) implements LootItemCondit
     public boolean test(LootContext context)
     {
         ResourceLocation id = context.getQueriedLootTableId();
-        return id != null && this.pattern.matcher(id.toString()).matches();
+        return id != null && this.cache.computeIfAbsent(id, k -> this.pattern.matcher(k.toString()).matches());
     }
 }

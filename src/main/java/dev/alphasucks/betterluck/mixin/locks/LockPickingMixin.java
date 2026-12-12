@@ -29,7 +29,7 @@ public abstract class LockPickingMixin
             return original.call(pick, player, hand, wear);
         double luck = LuckMath.of(player);
         RandomSource random = player.getRandom();
-        double free = LuckMath.signed(luck, BLConfig.LOCKS_FREE_PIN_PER_LUCK, BLConfig.LOCKS_FREE_PIN_MAX);
+        double free = !BLConfig.LOCKS_FREE_PIN.get() ? 0 : LuckMath.signed(luck, BLConfig.LOCKS_FREE_PIN_PER_LUCK, BLConfig.LOCKS_FREE_PIN_MAX);
         if (free > 0 && random.nextDouble() < free)
         {
             LuckMath.debug("locks: free wrong pin for {}", player.getScoreboardName());
@@ -37,7 +37,7 @@ public abstract class LockPickingMixin
         }
         // Only ever used to forgive: Unbreaking might have saved the pick anyway, which costs the player nothing.
         boolean couldBreak = pick.getDamageValue() + wear >= pick.getMaxDamage();
-        double save = LuckMath.positive(luck, BLConfig.LOCKS_BREAK_SAVE_PER_LUCK, BLConfig.LOCKS_BREAK_SAVE_MAX);
+        double save = !BLConfig.LOCKS_BREAK_SAVE.get() ? 0 : LuckMath.positive(luck, BLConfig.LOCKS_BREAK_SAVE_PER_LUCK, BLConfig.LOCKS_BREAK_SAVE_MAX);
         if (couldBreak && save > 0 && random.nextDouble() < save)
         {
             LuckMath.debug("locks: pick break forgiven for {}", player.getScoreboardName());
@@ -59,7 +59,7 @@ public abstract class LockPickingMixin
         if (outcome != PinOutcome.WRONG_RESET || !LuckMath.ready() || !BLConfig.LOCKS_ENABLED.get())
             return outcome;
         Player player = ((LockPickingContainer) (Object) this).player;
-        double keep = LuckMath.positive(LuckMath.of(player), BLConfig.LOCKS_KEEP_PROGRESS_PER_LUCK, BLConfig.LOCKS_KEEP_PROGRESS_MAX);
+        double keep = !BLConfig.LOCKS_KEEP_PROGRESS.get() ? 0 : LuckMath.positive(LuckMath.of(player), BLConfig.LOCKS_KEEP_PROGRESS_PER_LUCK, BLConfig.LOCKS_KEEP_PROGRESS_MAX);
         if (player != null && keep > 0 && player.getRandom().nextDouble() < keep)
         {
             LuckMath.debug("locks: itemless progress kept for {}", player.getScoreboardName());

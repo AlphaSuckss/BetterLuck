@@ -21,19 +21,25 @@ Luck gives extra rolls of the loot table:
 |---|---|
 | Chests, barrels and other containers | 1 extra roll per luck point |
 | Mobs killed by a player | a 10% chance of an extra roll for every 2 luck |
-| Ores mined with Fortune | a 60% chance of an extra roll per luck point, sometimes (10/20/30% at Fortune I/II/III) |
+| Ores mined with Fortune | a 60% chance of an extra roll per luck point, sometimes (10/20/30% at Fortune I/II/III); never with Silk Touch |
 | Fishing | off by default, since vanilla luck already helps fishing |
 | Quest rewards rolled from a loot table with your luck | 1 extra roll for every 2 luck, 25% each |
+| Trial spawner rewards | 1 extra roll for every 2 luck, 50% each; never extra trial keys |
 
 The fishing setting also covers Aquaculture's lava and nether fishing, and Tide's bonus catches.
 
 Chest loot covers every table in a `chests/` folder, plus structure mods that keep their chest tables elsewhere:
 Moog's Temples Reimagined, Moog's Mineshafts Reimagined, Moog's Bountiful Structures, Sunken Spires, Luki's Crazy
 Chambers' boss rewards, ShellBound for Airship's barrels, Moog's Voyager Structures, Structory, and the King's Tribute bag from
-Kings & Monsters. Pots, suspicious sand and gravel, and trial spawners in those mods are left alone.
+Kings & Monsters. Pots and suspicious sand and gravel in those mods are left alone: a pot holds one item, and brushing
+has its own bonus (below).
+
+A beaten trial spawner throws out one reward for each player who fought. Each reward now uses that player's luck,
+in vanilla trial chambers and in any mod's trial spawners (Moog's Mineshafts, Sunken Spires and others). Extra rolls
+never add trial keys or ominous trial keys, so vaults stay as they are.
 
 Like Useful Luck, your first luck point does nothing and every point after it counts. You can change that with
-`luckOffset`.
+`luckOffset`. One roll never gets more than 64 extra rolls (`maxExtraRolls`), however high the luck.
 
 What changed from Useful Luck:
 
@@ -57,7 +63,7 @@ tables from mods that report enchanting the vanilla way, such as Apothic Enchant
 Brushing only ever gives one item, so extra rolls would be lost there. Instead, when you finish brushing suspicious
 sand, suspicious gravel or a modded brushable block, luck may turn up a second find from the same loot table: 4% per
 luck, up to 40%. This works with mods that add their own brushable blocks or archaeology loot, such as Better
-Archeology, Wan's Ancient Beasts and Sweety's Archaeology.
+Archeology, Wan's Ancient Beasts and Sweety's Archaeology, and with Lootr's per-player brushable blocks.
 
 ## Luck display
 
@@ -136,7 +142,8 @@ Luck from any accessory you wear, from any mod, already counts everywhere in Bet
 ## Works with
 
 - **Apotheosis:** the extra loot rolls go through Apotheosis too, so extra gear can come out with affixes and gems.
-- **Lootr:** each player's own copy of a chest gets their luck's extra rolls.
+- **Lootr:** each player's own copy of a chest gets their luck's extra rolls, and each player's own brushing find can
+  come with a bonus find.
 - **Tide**, **Aquaculture** and **Fishing Real:** luck already counts for their catches; see the fishing setting above.
 
 ## Bad luck
@@ -157,8 +164,14 @@ edit it three ways:
 
 There's also a client config, `config/betterluck-client.toml`, for the luck display.
 
-Every chance has a "per luck" value and a cap. Each mod's section has its own on/off switch. Each compat feature only
-runs when its mod is installed. `debug.logLuckRolls` logs every luck calculation, for testing.
+Every chance has a "per luck" value and a cap. Every feature has its own on/off switch, and each mod's section also
+has one switch for the whole compat. Each compat feature only runs when its mod is installed. To turn off one
+structure mod's extra chest loot, add its namespace to `blacklistedLootTables` (for example `"^mtr:.*"`).
+`debug.logLuckRolls` logs every luck calculation, for testing.
+
+If you need Better Luck to not touch a mod or game feature at all, for example because another mod's update clashes
+with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr included) and for the archaeology,
+trial spawner and enchanting table hooks. It's read once at startup, so restart the game after changing it.
 
 ## Requirements
 

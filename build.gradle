@@ -53,13 +53,14 @@ def compat = [
         curios        : [compile: ['curios-neoforge-9.6.1+1.21.1.jar']],
         accessories   : [compile: ['accessories-neoforge-1.1.0-beta.54+1.21.1.jar'], runtime: ['owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar']],
         bountiful     : [compile: ['bountiful-neoforge-8.0.0-beta.2.jar', 'kotlinforforge-5.13.0-all.jar'], runtime: ['kambrik-neoforge-8.0.0-beta.2.jar']],
+        // Archaeology bonus finds from Lootr's per-player brushable blocks.
+        lootr         : [compile: ['lootr-neoforge-1.21.1-1.11.38.127.jar']],
         // No Better Luck code for these: loaded only to test that they work alongside it.
         tide          : [runtime: ['tide-neoforge-1.21.1-2.1.1.jar', 'cloth-config-15.0.140-neoforge.jar']],
         aquaculture   : [runtime: ['Aquaculture-1.21.1-2.7.22.jar']],
         fishingreal   : [runtime: ['fishingreal-neoforge-1.21.1-1.9.1.jar']],
         apotheosis    : [runtime: ['Apotheosis-1.21.1-8.9.0.jar', 'Placebo-1.21.1-9.9.4.jar', 'Patchouli-1.21.1-93-NEOFORGE.jar',
                                    'ApothicAttributes-1.21.1-2.11.0.jar', 'ApothicEnchanting-1.21.1-1.6.4.jar', 'ApothicSpawners-1.21.1-1.4.0.jar']],
-        lootr         : [runtime: ['lootr-neoforge-1.21.1-1.11.38.127.jar']],
         artifacts     : [runtime: ['artifacts-neoforge-13.2.5.jar']],
         // Has its own hook in the brushing code; tested alongside Better Luck's archaeology hook.
         wab           : [runtime: ['wan_ancient_beasts-neoforge_1.21.1_1.4.3.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar']],

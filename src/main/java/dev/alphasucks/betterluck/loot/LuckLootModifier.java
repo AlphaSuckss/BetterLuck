@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -34,7 +35,8 @@ public class LuckLootModifier extends LootModifier
         "entities", BLConfig.ENTITIES,
         "fortune", BLConfig.FORTUNE,
         "fishing", BLConfig.FISHING,
-        "quests", BLConfig.QUESTS);
+        "quests", BLConfig.QUESTS,
+        "spawners", BLConfig.SPAWNERS);
 
     private static final Codec<String> PROFILE = Codec.STRING.validate(s -> PROFILES.containsKey(s)
         ? DataResult.success(s)
@@ -82,7 +84,9 @@ public class LuckLootModifier extends LootModifier
         if (tableId == null || BLConfig.isTableBlacklisted(tableId) || context.getLevel().getServer() == null)
             return generatedLoot;
 
-        double luck = LuckMath.lootLuck(context, "fishing".equals(this.profileName)) - BLConfig.LOOT_LUCK_OFFSET.get();
+        boolean spawner = this.profile == BLConfig.SPAWNERS;
+        double luck = (spawner ? LuckMath.of(SpawnerRewards.current(context.getLevel()))
+            : LuckMath.lootLuck(context, this.profile == BLConfig.FISHING)) - BLConfig.LOOT_LUCK_OFFSET.get();
         if (luck <= 0)
             return generatedLoot;
 
@@ -92,7 +96,7 @@ public class LuckLootModifier extends LootModifier
         int saturation = this.saturation.orElseGet(this.profile.saturation::get);
         RandomSource random = context.getRandom();
 
-        int steps = (int) Math.floor(luck / per) * roll;
+        int steps = (int) Math.min((long) Math.floor(luck / per) * roll, BLConfig.LOOT_MAX_EXTRA_ROLLS.get());
         int extra = 0;
         if (chance >= 1)
             extra = steps;
@@ -122,6 +126,8 @@ public class LuckLootModifier extends LootModifier
         {
             List<ItemStack> rolled = new ArrayList<>(Rerolls.roll(table, params, context));
             rolled.removeIf(ItemStack::isEmpty);
+            if (spawner)
+                rolled.removeIf(s -> s.is(Items.TRIAL_KEY) || s.is(Items.OMINOUS_TRIAL_KEY));
             List<ItemStack> picked = new ArrayList<>();
             for (int n = 0; n < extra && !rolled.isEmpty(); n++)
                 picked.add(rolled.remove(random.nextInt(rolled.size())));
@@ -176,16 +182,19 @@ public class LuckLootModifier extends LootModifier
         {
             if (item == null || item.isEmpty())
                 continue;
+            // Unstackable items never merge, so they skip the search.
             boolean merged = false;
-            for (ItemStack existing : into)
-            {
-                if (existing.isStackable() && ItemStack.isSameItemSameComponents(existing, item))
+            if (item.isStackable())
+                for (ItemStack existing : into)
                 {
-                    existing.grow(item.getCount());
-                    merged = true;
-                    break;
+                    if (existing.getItem() == item.getItem() && existing.isStackable()
+                        && ItemStack.isSameItemSameComponents(existing, item))
+                    {
+                        existing.grow(item.getCount());
+                        merged = true;
+                        break;
+                    }
                 }
-            }
             if (!merged)
                 into.add(item);
         }

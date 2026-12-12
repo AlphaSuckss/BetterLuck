@@ -1,0 +1,92 @@
+package dev.alphasucks.betterluck.config;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import net.neoforged.fml.loading.FMLPaths;
+
+public final class StartupConfig
+{
+    private record Entry(String section, String key, String comment) {}
+
+    private static final List<Entry> ENTRIES = List.of(
+        new Entry("compat", "overgeared", "Overgeared compat."),
+        new Entry("compat", "locks", "Locks Reforged compat."),
+        new Entry("compat", "minevegas", "MineVegas Casino compat."),
+        new Entry("compat", "cobblemon", "Cobblemon compat."),
+        new Entry("compat", "farmersdelight", "Farmer's Delight compat."),
+        new Entry("compat", "bountiful", "Bountiful compat."),
+        new Entry("compat", "curios", "Curios compat (the Rabbit's Foot charm)."),
+        new Entry("compat", "accessories", "Accessories compat (the Rabbit's Foot charm)."),
+        new Entry("compat", "lootr", "Lootr compat (archaeology bonus finds from Lootr's brushable blocks)."),
+        new Entry("features", "archaeology", "The archaeology bonus find (hooks into brushing)."),
+        new Entry("features", "trialSpawners", "Luck for trial spawner rewards (hooks into trial spawners)."),
+        new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."));
+
+    private static Map<String, Boolean> values;
+
+    private StartupConfig() {}
+
+    public static synchronized boolean enabled(String key)
+    {
+        if (values == null)
+            values = load();
+        return values.getOrDefault(key, true);
+    }
+
+    private static Map<String, Boolean> load()
+    {
+        Map<String, Boolean> read = new LinkedHashMap<>();
+        try
+        {
+            Path file = FMLPaths.CONFIGDIR.get().resolve("betterluck-startup.toml");
+            if (Files.exists(file))
+                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8))
+                {
+                    int hash = line.indexOf('#');
+                    String text = (hash >= 0 ? line.substring(0, hash) : line).trim();
+                    int eq = text.indexOf('=');
+                    if (eq <= 0)
+                        continue;
+                    String value = text.substring(eq + 1).trim().toLowerCase(Locale.ROOT);
+                    if (value.equals("true") || value.equals("false"))
+                        read.put(text.substring(0, eq).trim(), Boolean.parseBoolean(value));
+                }
+            // Write the file when it's missing or lacks a switch (a new one after an update), keeping what's set.
+            if (!ENTRIES.stream().allMatch(e -> read.containsKey(e.key())))
+                write(file, read);
+        }
+        catch (IOException | RuntimeException e)
+        {
+            System.err.println("[Better Luck] Could not read betterluck-startup.toml, leaving everything on: " + e);
+        }
+        return read;
+    }
+
+    private static void write(Path file, Map<String, Boolean> read) throws IOException
+    {
+        StringBuilder out = new StringBuilder();
+        out.append("# Better Luck startup switches. Read once when the game starts; restart the game after changing them.\n");
+        out.append("# Turning one off means Better Luck never hooks into that mod or game feature at all.\n");
+        out.append("# For everyday tuning use betterluck-server.toml instead (every feature there has its own switch too).\n");
+        String section = null;
+        for (Entry e : ENTRIES)
+        {
+            if (!e.section().equals(section))
+            {
+                section = e.section();
+                out.append('\n').append('[').append(section).append("]\n");
+            }
+            out.append("\t# ").append(e.comment()).append('\n');
+            out.append('\t').append(e.key()).append(" = ").append(read.getOrDefault(e.key(), true)).append('\n');
+        }
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, out.toString(), StandardCharsets.UTF_8);
+    }
+}

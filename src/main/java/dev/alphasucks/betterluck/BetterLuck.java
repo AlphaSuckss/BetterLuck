@@ -10,9 +10,11 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 
 import dev.alphasucks.betterluck.config.BLConfig;
+import dev.alphasucks.betterluck.config.StartupConfig;
 import dev.alphasucks.betterluck.loot.EnchantUpgradeModifier;
 import dev.alphasucks.betterluck.loot.LootTableMatchCondition;
 import dev.alphasucks.betterluck.loot.LuckLootModifier;
+import dev.alphasucks.betterluck.loot.TrialSpawnerRewardCondition;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.neoforged.bus.api.IEventBus;
@@ -44,6 +46,8 @@ public final class BetterLuck
         DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, MODID);
     public static final Supplier<LootItemConditionType> LOOT_TABLE_MATCH =
         LOOT_CONDITIONS.register("loot_table_match", () -> LootTableMatchCondition.TYPE);
+    public static final Supplier<LootItemConditionType> TRIAL_SPAWNER_REWARD =
+        LOOT_CONDITIONS.register("trial_spawner_reward", () -> TrialSpawnerRewardCondition.TYPE);
 
     public BetterLuck(IEventBus modBus, ModContainer container)
     {
@@ -71,6 +75,11 @@ public final class BetterLuck
     {
         if (!ModList.get().isLoaded(modId))
             return;
+        if (!StartupConfig.enabled(modId))
+        {
+            LOGGER.info("Better Luck: {} compat switched off in betterluck-startup.toml", modId);
+            return;
+        }
         try
         {
             Class.forName("dev.alphasucks.betterluck.compat." + className).getMethod("init").invoke(null);

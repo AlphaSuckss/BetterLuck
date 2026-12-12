@@ -7,25 +7,54 @@ import java.util.Set;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.service.MixinService;
 
+import dev.alphasucks.betterluck.config.StartupConfig;
 import net.neoforged.fml.loading.LoadingModList;
 
 public final class BLMixinPlugin implements IMixinConfigPlugin
 {
-    private static final Map<String, String> COMPAT_MODS = Map.of(
-        ".mixin.overgeared.", "overgeared",
-        ".mixin.locks.", "locks",
-        ".mixin.minevegas.", "roulettecasino",
-        ".mixin.farmersdelight.", "farmersdelight",
-        ".mixin.bountiful.", "bountiful");
+    private record Compat(String modId, String startupKey, boolean checkTargets) {}
+
+    private static final Map<String, Compat> COMPAT_MODS = Map.of(
+        ".mixin.overgeared.", new Compat("overgeared", "overgeared", true),
+        ".mixin.locks.", new Compat("locks", "locks", true),
+        ".mixin.minevegas.", new Compat("roulettecasino", "minevegas", false),
+        ".mixin.farmersdelight.", new Compat("farmersdelight", "farmersdelight", false),
+        ".mixin.bountiful.", new Compat("bountiful", "bountiful", false),
+        ".mixin.lootr.", new Compat("lootr", "lootr", true));
+
+    private static final Map<String, String> FEATURE_MIXINS = Map.of(
+        ".mixin.BrushableBlockEntityMixin", "archaeology",
+        ".mixin.TrialSpawnerMixin", "trialSpawners",
+        ".mixin.TrialSpawnerDataAccessor", "trialSpawners",
+        ".mixin.EnchantedItemTriggerMixin", "enchantingTable");
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName)
     {
-        for (Map.Entry<String, String> e : COMPAT_MODS.entrySet())
+        for (Map.Entry<String, Compat> e : COMPAT_MODS.entrySet())
             if (mixinClassName.contains(e.getKey()))
-                return isLoaded(e.getValue());
+                return isLoaded(e.getValue().modId()) && StartupConfig.enabled(e.getValue().startupKey())
+                    && (!e.getValue().checkTargets() || targetExists(targetClassName, mixinClassName));
+        for (Map.Entry<String, String> e : FEATURE_MIXINS.entrySet())
+            if (mixinClassName.endsWith(e.getKey()))
+                return StartupConfig.enabled(e.getValue());
         return true;
+    }
+
+    private static boolean targetExists(String targetClassName, String mixinClassName)
+    {
+        try
+        {
+            MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
+            return true;
+        }
+        catch (Throwable e)
+        {
+            System.err.println("[Better Luck] " + targetClassName + " is missing (its mod changed?), skipping " + mixinClassName);
+            return false;
+        }
     }
 
     private static boolean isLoaded(String modId)

@@ -35,7 +35,7 @@ public final class CobblemonCompat
         event.addModificationFunction((Function3<Float, ServerPlayer, Pokemon, Float>) (rate, player, pokemon) -> {
             if (player == null || !on())
                 return rate;
-            double boost = LuckMath.signed(LuckMath.of(player), BLConfig.COBBLEMON_SHINY_PER_LUCK, BLConfig.COBBLEMON_SHINY_MAX);
+            double boost = !BLConfig.COBBLEMON_SHINY.get() ? 0 : LuckMath.signed(LuckMath.of(player), BLConfig.COBBLEMON_SHINY_PER_LUCK, BLConfig.COBBLEMON_SHINY_MAX);
             if (boost == 0)
                 return rate;
             float result = boost > 0 ? (float) (rate / (1 + boost)) : (float) (rate * (1 - boost));
@@ -49,7 +49,7 @@ public final class CobblemonCompat
         ServerPlayer player = event.getPlayer();
         if (player == null || !on())
             return;
-        double chance = LuckMath.positive(LuckMath.of(player), BLConfig.COBBLEMON_DROP_PER_LUCK, BLConfig.COBBLEMON_DROP_MAX);
+        double chance = !BLConfig.COBBLEMON_DROPS.get() ? 0 : LuckMath.positive(LuckMath.of(player), BLConfig.COBBLEMON_DROP_PER_LUCK, BLConfig.COBBLEMON_DROP_MAX);
         if (chance <= 0 || player.getRandom().nextDouble() >= chance)
             return;
         Pokemon pokemon = event.getEntity() instanceof PokemonEntity entity ? entity.getPokemon() : null;

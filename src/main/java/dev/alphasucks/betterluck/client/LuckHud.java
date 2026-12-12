@@ -16,6 +16,10 @@ public final class LuckHud
 {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(BetterLuck.MODID, "luck");
 
+    private static double cachedLuck = Double.NaN;
+    private static Component cachedText;
+    private static int cachedWidth;
+
     private LuckHud() {}
 
     public static void register(RegisterGuiLayersEvent event)
@@ -32,12 +36,19 @@ public final class LuckHud
         if (Math.abs(luck) < 0.005 && BLClientConfig.HUD_HIDE_AT_ZERO.get())
             return;
 
-        String value = luck == Math.rint(luck) ? String.valueOf((long) luck) : String.format("%.2f", luck);
-        ChatFormatting colour = luck > 0 ? ChatFormatting.GREEN : luck < 0 ? ChatFormatting.RED : ChatFormatting.GRAY;
-        Component text = Component.translatable("betterluck.hud.luck", Component.literal(luck > 0 ? "+" + value : value).withStyle(colour));
+        // The text only changes when luck does, so it's built once per change instead of every frame.
+        if (luck != cachedLuck || cachedText == null)
+        {
+            String value = luck == Math.rint(luck) ? String.valueOf((long) luck) : String.format("%.2f", luck);
+            ChatFormatting colour = luck > 0 ? ChatFormatting.GREEN : luck < 0 ? ChatFormatting.RED : ChatFormatting.GRAY;
+            cachedText = Component.translatable("betterluck.hud.luck", Component.literal(luck > 0 ? "+" + value : value).withStyle(colour));
+            cachedWidth = mc.font.width(cachedText);
+            cachedLuck = luck;
+        }
+        Component text = cachedText;
 
         Font font = mc.font;
-        int w = font.width(text);
+        int w = cachedWidth;
         int sw = graphics.guiWidth();
         int sh = graphics.guiHeight();
         int x;

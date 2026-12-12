@@ -1,0 +1,7 @@
+{
+  "type": "betterluck:luck_modifier",
+  "profile": "spawners",
+  "conditions": [
+    { "condition": "betterluck:trial_spawner_reward" }
+  ]
+}

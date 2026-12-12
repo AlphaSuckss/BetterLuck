@@ -8,6 +8,8 @@
     "LootItemMixin",
     "EnchantedItemTriggerMixin",
     "BrushableBlockEntityMixin",
+    "TrialSpawnerMixin",
+    "TrialSpawnerDataAccessor",
     "overgeared.OGBreakMixin",
     "overgeared.OGAnvilMixin",
     "overgeared.OGLootMixin",
@@ -23,7 +25,8 @@
     "minevegas.PokerMixin",
     "farmersdelight.FDCuttingBoardMixin",
     "farmersdelight.FDChanceResultMixin",
-    "bountiful.BountifulRewardMixin"
+    "bountiful.BountifulRewardMixin",
+    "lootr.LootrBrushableMixin"
   ],
   "client": [
     "overgeared.OGMinigameMixin"

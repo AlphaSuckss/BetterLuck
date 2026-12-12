@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.alphasucks.betterluck.LuckMath;
 import dev.alphasucks.betterluck.config.BLConfig;
+import dev.alphasucks.betterluck.config.StartupConfig;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +41,7 @@ public class EnchantUpgradeModifier extends LootModifier
         if (chance <= 0)
             return loot;
         // Locks Reforged items get their own roll (locks.lootEnchantUpgrade), so skip them here when that is on.
-        boolean locksHandled = ModList.get().isLoaded("locks") && BLConfig.LOCKS_ENABLED.get() && BLConfig.LOCKS_LOOT_ENCHANTS.get();
+        boolean locksHandled = ModList.get().isLoaded("locks") && StartupConfig.enabled("locks") && BLConfig.LOCKS_ENABLED.get() && BLConfig.LOCKS_LOOT_ENCHANTS.get();
         boolean aboveMax = BLConfig.ENCHANT_UPGRADE_ALLOW_ABOVE_MAX.get();
         for (ItemStack stack : loot)
         {

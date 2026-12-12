@@ -35,7 +35,7 @@ public abstract class OGAnvilMixin
         }
         if (player == null || level == null)
             return quality;
-        double chance = LuckMath.signed(LuckMath.of(player), BLConfig.OG_QUALITY_BUMP_PER_LUCK, BLConfig.OG_QUALITY_BUMP_MAX);
+        double chance = !BLConfig.OG_QUALITY_BUMP.get() ? 0 : LuckMath.signed(LuckMath.of(player), BLConfig.OG_QUALITY_BUMP_PER_LUCK, BLConfig.OG_QUALITY_BUMP_MAX);
         ForgingQuality result = OvergearedLuck.step(quality, chance, level.random);
         if (result != quality)
             LuckMath.debug("overgeared forge quality {} -> {} for {}", quality, result, player.getScoreboardName());

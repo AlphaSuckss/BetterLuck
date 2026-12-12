@@ -1,18 +1,23 @@
 package dev.alphasucks.betterluck.compat.farmersdelight;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import net.minecraft.world.entity.player.Player;
 
 public final class CuttingLuck
 {
-    private static final ThreadLocal<Player> USER = new ThreadLocal<>();
+    private record Cutter(Player player, long time) {}
+
+    private static final ThreadLocal<Cutter> USER = new ThreadLocal<>();
 
     private CuttingLuck() {}
 
     public static void begin(@Nullable Player player)
     {
-        USER.set(player);
+        if (player == null)
+            USER.remove();
+        else
+            USER.set(new Cutter(player, player.level().getGameTime()));
     }
 
     public static void end()
@@ -23,6 +28,14 @@ public final class CuttingLuck
     @Nullable
     public static Player current()
     {
-        return USER.get();
+        Cutter cutter = USER.get();
+        if (cutter == null)
+            return null;
+        if (cutter.player().level().getGameTime() != cutter.time())
+        {
+            USER.remove();
+            return null;
+        }
+        return cutter.player();
     }
 }

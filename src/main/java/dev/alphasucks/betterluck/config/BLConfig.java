@@ -2,6 +2,7 @@ package dev.alphasucks.betterluck.config;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -24,6 +25,7 @@ public final class BLConfig
     // ---------------------------------------------------------------- loot
     public static final ModConfigSpec.BooleanValue LOOT_ENABLED;
     public static final ModConfigSpec.DoubleValue LOOT_LUCK_OFFSET;
+    public static final ModConfigSpec.IntValue LOOT_MAX_EXTRA_ROLLS;
     public static final ModConfigSpec.BooleanValue LOOT_FISHING_COUNTS_LUCK_OF_THE_SEA;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LOOT_BLACKLISTED_ITEMS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LOOT_BLACKLISTED_TABLES;
@@ -32,6 +34,7 @@ public final class BLConfig
     public static final LootProfile FORTUNE;
     public static final LootProfile FISHING;
     public static final LootProfile QUESTS;
+    public static final LootProfile SPAWNERS;
     public static final ModConfigSpec.BooleanValue ENCHANT_UPGRADE_ENABLED;
     public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_PER_LUCK;
     public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_MAX;
@@ -39,6 +42,10 @@ public final class BLConfig
 
     // ---------------------------------------------------------------- overgeared
     public static final ModConfigSpec.BooleanValue OG_ENABLED;
+    public static final ModConfigSpec.BooleanValue OG_ZONES;
+    public static final ModConfigSpec.BooleanValue OG_QUALITY_BUMP;
+    public static final ModConfigSpec.BooleanValue OG_BREAK_SAVE;
+    public static final ModConfigSpec.BooleanValue OG_LOOT_BUMP;
     public static final ModConfigSpec.DoubleValue OG_PERFECT_ZONE_PER_LUCK;
     public static final ModConfigSpec.DoubleValue OG_PERFECT_ZONE_MAX;
     public static final ModConfigSpec.DoubleValue OG_GOOD_ZONE_PER_LUCK;
@@ -53,6 +60,9 @@ public final class BLConfig
 
     // ---------------------------------------------------------------- locks
     public static final ModConfigSpec.BooleanValue LOCKS_ENABLED;
+    public static final ModConfigSpec.BooleanValue LOCKS_FREE_PIN;
+    public static final ModConfigSpec.BooleanValue LOCKS_BREAK_SAVE;
+    public static final ModConfigSpec.BooleanValue LOCKS_KEEP_PROGRESS;
     public static final ModConfigSpec.DoubleValue LOCKS_FREE_PIN_PER_LUCK;
     public static final ModConfigSpec.DoubleValue LOCKS_FREE_PIN_MAX;
     public static final ModConfigSpec.DoubleValue LOCKS_BREAK_SAVE_PER_LUCK;
@@ -92,6 +102,8 @@ public final class BLConfig
 
     // ---------------------------------------------------------------- cobblemon
     public static final ModConfigSpec.BooleanValue COBBLEMON_ENABLED;
+    public static final ModConfigSpec.BooleanValue COBBLEMON_SHINY;
+    public static final ModConfigSpec.BooleanValue COBBLEMON_DROPS;
     public static final ModConfigSpec.DoubleValue COBBLEMON_SHINY_PER_LUCK;
     public static final ModConfigSpec.DoubleValue COBBLEMON_SHINY_MAX;
     public static final ModConfigSpec.DoubleValue COBBLEMON_DROP_PER_LUCK;
@@ -148,7 +160,7 @@ public final class BLConfig
         MAX_COUNTED_LUCK = b.comment("Luck above this (and bad luck below minus this) is ignored.")
             .translation(KEY + "maxCountedLuck").defineInRange("maxCountedLuck", 1024.0, 0.0, 1_000_000.0);
         NEGATIVE_LUCK_PENALTIES = b.comment("If true, negative luck (Bad Luck) works against the player in the compat features:",
-                "worse casino odds, more lost pick durability and so on. Loot never goes below normal.")
+                "worse casino odds, more lost pick durability and so on. Bad luck never takes loot away: extra loot rolls just stop.")
             .translation(KEY + "negativeLuckPenalties").define("negativeLuckPenalties", true);
         b.pop();
 
@@ -158,6 +170,9 @@ public final class BLConfig
         LOOT_LUCK_OFFSET = b.comment("Luck points ignored before extra rolls start. Useful Luck used 1 (your first luck point",
                 "did nothing); 0 makes every point count.")
             .translation(KEY + "luckOffset").defineInRange("luckOffset", 1.0, 0.0, 1000.0);
+        LOOT_MAX_EXTRA_ROLLS = b.comment("Most extra rolls one loot roll can get, however high the luck. Keeps huge luck values (from commands",
+                "or stacked effects) from rolling a table hundreds of times in one tick; a chest can't hold that much anyway.")
+            .translation(KEY + "maxExtraRolls").defineInRange("maxExtraRolls", 64, 0, 1000);
         LOOT_FISHING_COUNTS_LUCK_OF_THE_SEA = b.comment("For the fishing profile: count Luck of the Sea levels as luck.")
             .translation(KEY + "fishingCountsLuckOfTheSea").define("fishingCountsLuckOfTheSea", true);
         LOOT_BLACKLISTED_ITEMS = b.comment("Items that extra rolls never add (each extra roll skips them).")
@@ -180,6 +195,8 @@ public final class BLConfig
             false, 2, 1, 0.25, 4);
         QUESTS = new LootProfile(b, "quests", "Quest rewards that mods roll from loot tables with your luck, such as Kingdoms: Villager Retaliation's.",
             true, 2, 1, 0.25, 8);
+        SPAWNERS = new LootProfile(b, "spawners", "Rewards a trial spawner throws out when you beat it, in vanilla trial chambers or any mod's. Each player's reward uses that player's luck. Extra rolls never add trial keys or ominous trial keys.",
+            true, 2, 1, 0.5, 8);
         b.comment("Luck can raise one enchantment on enchanted loot by a level.").translation(KEY + "enchantUpgrade").push("enchantUpgrade");
         ENCHANT_UPGRADE_ENABLED = b.comment("Apply to all enchanted loot (Locks Reforged loot has its own switch below).")
             .translation(KEY + "enabled").define("enabled", false);
@@ -193,21 +210,25 @@ public final class BLConfig
 
         b.comment("Overgeared compat. Only does anything when Overgeared is installed.").translation(KEY + "overgeared").push("overgeared");
         OG_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        OG_ZONES = b.comment("Luck widens the forging minigame zones.").translation(KEY + "forgingZones").define("forgingZones", true);
         OG_PERFECT_ZONE_PER_LUCK = b.comment("Forging minigame: extra width of the perfect zone per luck point (the bar is 100 wide).")
             .translation(KEY + "perfectZonePerLuck").defineInRange("perfectZonePerLuck", 0.5, 0.0, 100.0);
         OG_PERFECT_ZONE_MAX = b.comment("Most extra perfect-zone width.").translation(KEY + "perfectZoneMax").defineInRange("perfectZoneMax", 4.0, 0.0, 100.0);
         OG_GOOD_ZONE_PER_LUCK = b.comment("Forging minigame: extra width of the good zone per luck point.")
             .translation(KEY + "goodZonePerLuck").defineInRange("goodZonePerLuck", 1.0, 0.0, 100.0);
         OG_GOOD_ZONE_MAX = b.comment("Most extra good-zone width.").translation(KEY + "goodZoneMax").defineInRange("goodZoneMax", 8.0, 0.0, 100.0);
+        OG_QUALITY_BUMP = b.comment("Luck may raise the quality of forged items.").translation(KEY + "forgingQualityBump").define("forgingQualityBump", true);
         OG_QUALITY_BUMP_PER_LUCK = b.comment("Chance per luck point that a forged item comes out one quality tier higher.")
             .translation(KEY + "qualityBumpPerLuck").defineInRange("qualityBumpPerLuck", 0.02, 0.0, 1.0);
         OG_QUALITY_BUMP_MAX = b.comment("Highest quality-bump chance.").translation(KEY + "qualityBumpMax").defineInRange("qualityBumpMax", 0.2, 0.0, 1.0);
         OG_BUMP_TO_MASTER = b.comment("Allow luck to bump Perfect to Masterwork (Overgeared has its own Masterwork chance).")
             .translation(KEY + "bumpToMasterwork").define("bumpToMasterwork", false);
+        OG_BREAK_SAVE = b.comment("Luck may stop gear from really breaking.").translation(KEY + "breakSave").define("breakSave", true);
         OG_BREAK_SAVE_PER_LUCK = b.comment("Chance per luck point that an item which would really break survives as Broken instead",
                 "(only when Overgeared's quality break system is on).")
             .translation(KEY + "breakSavePerLuck").defineInRange("breakSavePerLuck", 0.03, 0.0, 1.0);
         OG_BREAK_SAVE_MAX = b.comment("Highest break-save chance.").translation(KEY + "breakSaveMax").defineInRange("breakSaveMax", 0.5, 0.0, 1.0);
+        OG_LOOT_BUMP = b.comment("Luck may raise the quality of looted Overgeared gear.").translation(KEY + "lootQualityBump").define("lootQualityBump", true);
         OG_LOOT_BUMP_PER_LUCK = b.comment("Chance per luck point that looted Overgeared gear rolls one quality tier higher.")
             .translation(KEY + "lootQualityBumpPerLuck").defineInRange("lootQualityBumpPerLuck", 0.03, 0.0, 1.0);
         OG_LOOT_BUMP_MAX = b.comment("Highest loot quality-bump chance.").translation(KEY + "lootQualityBumpMax").defineInRange("lootQualityBumpMax", 0.3, 0.0, 1.0);
@@ -215,12 +236,15 @@ public final class BLConfig
 
         b.comment("Locks Reforged compat. Only does anything when Locks Reforged is installed.").translation(KEY + "locks").push("locks");
         LOCKS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        LOCKS_FREE_PIN = b.comment("Luck may make a wrong pin cost no durability.").translation(KEY + "freeWrongPin").define("freeWrongPin", true);
         LOCKS_FREE_PIN_PER_LUCK = b.comment("Chance per luck point that a wrong pin costs the lock pick no durability.")
             .translation(KEY + "freeWrongPinPerLuck").defineInRange("freeWrongPinPerLuck", 0.03, 0.0, 1.0);
         LOCKS_FREE_PIN_MAX = b.comment("Highest free-wrong-pin chance.").translation(KEY + "freeWrongPinMax").defineInRange("freeWrongPinMax", 0.4, 0.0, 1.0);
+        LOCKS_BREAK_SAVE = b.comment("Luck may stop a lock pick from breaking.").translation(KEY + "pickBreakSave").define("pickBreakSave", true);
         LOCKS_BREAK_SAVE_PER_LUCK = b.comment("Chance per luck point that a wrong pin which would break the pick is forgiven.")
             .translation(KEY + "pickBreakSavePerLuck").defineInRange("pickBreakSavePerLuck", 0.05, 0.0, 1.0);
         LOCKS_BREAK_SAVE_MAX = b.comment("Highest pick-break-save chance.").translation(KEY + "pickBreakSaveMax").defineInRange("pickBreakSaveMax", 0.5, 0.0, 1.0);
+        LOCKS_KEEP_PROGRESS = b.comment("Luck may keep empty-hand picking progress after a wrong pin.").translation(KEY + "keepProgress").define("keepProgress", true);
         LOCKS_KEEP_PROGRESS_PER_LUCK = b.comment("Picking with an empty hand: chance per luck point that a wrong pin does not reset progress.")
             .translation(KEY + "keepProgressPerLuck").defineInRange("keepProgressPerLuck", 0.04, 0.0, 1.0);
         LOCKS_KEEP_PROGRESS_MAX = b.comment("Highest keep-progress chance.").translation(KEY + "keepProgressMax").defineInRange("keepProgressMax", 0.4, 0.0, 1.0);
@@ -271,11 +295,13 @@ public final class BLConfig
 
         b.comment("Cobblemon compat. Only does anything when Cobblemon is installed.").translation(KEY + "cobblemon").push("cobblemon");
         COBBLEMON_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        COBBLEMON_SHINY = b.comment("Luck raises shiny odds.").translation(KEY + "shinyBoost").define("shinyBoost", true);
         COBBLEMON_SHINY_PER_LUCK = b.comment("Shiny odds boost per luck point for Pokemon spawned near you. 0.1 means each luck point makes a",
                 "shiny 10% more likely (1 in 8192 becomes 1 in 4096 at luck 10). Bad luck makes shinies rarer the same way.")
             .translation(KEY + "shinyBoostPerLuck").defineInRange("shinyBoostPerLuck", 0.1, 0.0, 100.0);
         COBBLEMON_SHINY_MAX = b.comment("Largest boost: 1.0 means shinies at most twice as likely (or half as likely with bad luck).")
             .translation(KEY + "shinyBoostMax").defineInRange("shinyBoostMax", 1.0, 0.0, 100.0);
+        COBBLEMON_DROPS = b.comment("Luck may give defeated Pokemon an extra drop roll.").translation(KEY + "extraDrops").define("extraDrops", true);
         COBBLEMON_DROP_PER_LUCK = b.comment("Chance per luck point that a defeated Pokemon rolls its drop table one extra time.")
             .translation(KEY + "extraDropRollPerLuck").defineInRange("extraDropRollPerLuck", 0.05, 0.0, 1.0);
         COBBLEMON_DROP_MAX = b.comment("Highest extra drop roll chance.").translation(KEY + "extraDropRollMax").defineInRange("extraDropRollMax", 0.5, 0.0, 1.0);
@@ -335,7 +361,7 @@ public final class BLConfig
     // ---------------------------------------------------------------- cached lookups
 
     private static List<? extends String> cachedItemSource;
-    private static Set<String> cachedItems = Set.of();
+    private static Set<Item> cachedItems = Set.of();
     private static List<? extends String> cachedTableSource;
     private static List<Pattern> cachedTables = List.of();
 
@@ -344,10 +370,16 @@ public final class BLConfig
         List<? extends String> src = LOOT_BLACKLISTED_ITEMS.get();
         if (src != cachedItemSource)
         {
-            cachedItems = src.stream().map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
+            // Resolved to items once per config change, so each check is a set lookup. Ids of mods that aren't
+            // installed simply resolve to nothing.
+            cachedItems = src.stream()
+                .map(s -> ResourceLocation.tryParse(s.toLowerCase(Locale.ROOT)))
+                .filter(Objects::nonNull)
+                .flatMap(id -> BuiltInRegistries.ITEM.getOptional(id).stream())
+                .collect(Collectors.toUnmodifiableSet());
             cachedItemSource = src;
         }
-        return cachedItems.contains(BuiltInRegistries.ITEM.getKey(item).toString());
+        return cachedItems.contains(item);
     }
 
     public static boolean isTableBlacklisted(ResourceLocation table)

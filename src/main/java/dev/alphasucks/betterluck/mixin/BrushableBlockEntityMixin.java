@@ -1,7 +1,5 @@
 package dev.alphasucks.betterluck.mixin;
 
-import java.util.Objects;
-
 import javax.annotation.Nullable;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,20 +12,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
-import dev.alphasucks.betterluck.LuckMath;
-import dev.alphasucks.betterluck.config.BLConfig;
+import dev.alphasucks.betterluck.loot.ArchaeologyLuck;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.phys.Vec3;
 
 @Mixin(BrushableBlockEntity.class)
 public abstract class BrushableBlockEntityMixin
@@ -37,6 +32,9 @@ public abstract class BrushableBlockEntityMixin
     private Direction hitDirection;
 
     @Unique
+    private static final String BONUS_TAG = "betterluck:bonus_find";
+
+    @Unique
     private ItemStack betterluck$bonusFind = ItemStack.EMPTY;
 
     @ModifyExpressionValue(method = "unpackLootTable", at = @At(value = "INVOKE",
@@ -44,20 +42,24 @@ public abstract class BrushableBlockEntityMixin
     private ObjectArrayList<ItemStack> betterluck$rollBonusFind(ObjectArrayList<ItemStack> items, @Local LootTable table,
                                                                @Local LootParams params, @Local(argsOnly = true) Player player)
     {
-        this.betterluck$bonusFind = ItemStack.EMPTY;
-        if (!LuckMath.ready() || !BLConfig.ARCHAEOLOGY_ENABLED.get() || player == null)
-            return items;
-        double chance = LuckMath.positive(LuckMath.of(player), BLConfig.ARCHAEOLOGY_PER_LUCK, BLConfig.ARCHAEOLOGY_MAX);
-        if (chance <= 0 || player.getRandom().nextDouble() >= chance)
-            return items;
-        // No fixed seed this time: the block's seed would just give the same find again.
-        ObjectArrayList<ItemStack> bonus = table.getRandomItems(params);
-        if (!bonus.isEmpty() && !bonus.getFirst().isEmpty())
-        {
-            this.betterluck$bonusFind = bonus.getFirst();
-            LuckMath.debug("archaeology bonus find for {}: {}", player.getScoreboardName(), this.betterluck$bonusFind);
-        }
+        // Same loot parameters vanilla (or a mod changing them) built for the usual find.
+        this.betterluck$bonusFind = ArchaeologyLuck.roll(player, table, params);
         return items;
+    }
+
+    @Inject(method = "saveAdditional", at = @At("TAIL"))
+    private void betterluck$saveBonusFind(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci)
+    {
+        if (!this.betterluck$bonusFind.isEmpty())
+            tag.put(BONUS_TAG, this.betterluck$bonusFind.save(registries));
+    }
+
+    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    private void betterluck$loadBonusFind(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci)
+    {
+        this.betterluck$bonusFind = tag.contains(BONUS_TAG, Tag.TAG_COMPOUND)
+            ? ItemStack.parseOptional(registries, tag.getCompound(BONUS_TAG))
+            : ItemStack.EMPTY;
     }
 
     @Inject(method = "dropContent", at = @At("TAIL"))
@@ -66,19 +68,7 @@ public abstract class BrushableBlockEntityMixin
         ItemStack bonus = this.betterluck$bonusFind;
         this.betterluck$bonusFind = ItemStack.EMPTY;
         BrushableBlockEntity self = (BrushableBlockEntity) (Object) this;
-        Level level = self.getLevel();
-        if (bonus.isEmpty() || level == null || level.isClientSide())
-            return;
-        double width = EntityType.ITEM.getWidth();
-        double inset = 1.0 - width;
-        double half = width / 2.0;
-        BlockPos pos = self.getBlockPos().relative(Objects.requireNonNullElse(this.hitDirection, Direction.UP), 1);
-        ItemEntity entity = new ItemEntity(level,
-            pos.getX() + 0.5 * inset + half,
-            pos.getY() + 0.5 + EntityType.ITEM.getHeight() / 2.0F,
-            pos.getZ() + 0.5 * inset + half,
-            bonus);
-        entity.setDeltaMovement(Vec3.ZERO);
-        level.addFreshEntity(entity);
+        if (self.getLevel() != null)
+            ArchaeologyLuck.drop(self.getLevel(), self.getBlockPos(), this.hitDirection, bonus);
     }
 }

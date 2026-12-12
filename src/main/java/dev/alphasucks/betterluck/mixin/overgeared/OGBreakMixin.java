@@ -23,7 +23,7 @@ public abstract class OGBreakMixin
     {
         if (!(entity instanceof Player player) || !OvergearedLuck.on())
             return breakChance;
-        double save = LuckMath.signed(LuckMath.of(player), BLConfig.OG_BREAK_SAVE_PER_LUCK, BLConfig.OG_BREAK_SAVE_MAX);
+        double save = !BLConfig.OG_BREAK_SAVE.get() ? 0 : LuckMath.signed(LuckMath.of(player), BLConfig.OG_BREAK_SAVE_PER_LUCK, BLConfig.OG_BREAK_SAVE_MAX);
         if (save == 0)
             return breakChance;
         float result = save > 0 ? (float) (breakChance * (1 - save)) : (float) (breakChance + (1 - breakChance) * -save);
