@@ -7,7 +7,7 @@ A NeoForge 1.21.1 mod that makes the **Luck** attribute actually do something. B
 extra loot rolls and adds luck support for **Overgeared**, **Locks Reforged**, **MineVegas Casino**, **Cobblemon**,
 **Farmer's Delight**, **Bountiful**, **Kingdoms: Villager Retaliation**, **Iron's Spells 'n Spellbooks**, **Relics**,
 **Tensura: Reincarnated**, **Ice and Fire**, **Ex Deorum**, **The Aether**, **Curios** and **Accessories**. Luck also helps at the enchanting table, in archaeology, with trial spawners and with
-villager prices, and your luck is shown on screen.
+villager prices, and it can show your luck on screen.
 
 Anything that changes your luck counts: Luck and Bad Luck potions, gear and other mods.
 
@@ -88,8 +88,9 @@ Pyramid.
 
 ## Luck display
 
-Your current luck is shown next to the hotbar: green when it's good, red when it's bad, hidden at 0. You can move it
-or turn it off in the client config (Mods > Better Luck > Config, then Client).
+Better Luck can show your current luck next to the hotbar: green when it's good, red when it's bad, hidden at 0. It's
+off by default: turn on `showLuck` in the client config (Mods > Better Luck > Config, then Client), where you can also
+move it.
 
 ## Overgeared
 

@@ -22,7 +22,7 @@ public final class BLClientConfig
     {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Shows your current luck on screen.").translation(KEY + "hud").push("hud");
-        HUD_ENABLED = b.translation(KEY + "showLuck").define("showLuck", true);
+        HUD_ENABLED = b.comment("Off by default: turn it on to see your luck on screen.").translation(KEY + "showLuck").define("showLuck", false);
         HUD_HIDE_AT_ZERO = b.comment("Hide it while your luck is 0.").translation(KEY + "hideAtZero").define("hideAtZero", true);
         HUD_CORNER = b.comment("Where on the screen it goes.").translation(KEY + "position").defineEnum("position", Corner.NEXT_TO_HOTBAR);
         HUD_X = b.comment("Move it right (or left, negative) by this many pixels.").translation(KEY + "offsetX").defineInRange("offsetX", 0, -1000, 1000);
