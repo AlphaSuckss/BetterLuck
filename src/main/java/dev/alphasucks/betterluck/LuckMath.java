@@ -1,0 +1,78 @@
+package dev.alphasucks.betterluck;
+
+import javax.annotation.Nullable;
+
+import dev.alphasucks.betterluck.config.BLConfig;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+public final class LuckMath
+{
+    private LuckMath() {}
+
+    public static boolean ready()
+    {
+        return BLConfig.SPEC.isLoaded();
+    }
+
+    public static double of(@Nullable Player player)
+    {
+        if (player == null || !ready())
+            return 0;
+        double max = BLConfig.MAX_COUNTED_LUCK.get();
+        return Mth.clamp(player.getLuck(), -max, max);
+    }
+
+    public static double positive(double luck, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max)
+    {
+        if (luck <= 0)
+            return 0;
+        return Math.min(max.get(), luck * perLuck.get());
+    }
+
+    public static double signed(double luck, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max)
+    {
+        if (luck > 0)
+            return Math.min(max.get(), luck * perLuck.get());
+        if (luck < 0 && BLConfig.NEGATIVE_LUCK_PENALTIES.get())
+            return -Math.min(max.get(), -luck * perLuck.get());
+        return 0;
+    }
+
+    @Nullable
+    public static Player playerFrom(LootContext context)
+    {
+        if (context.getParamOrNull(LootContextParams.LAST_DAMAGE_PLAYER) instanceof Player p)
+            return p;
+        Entity self = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+        if (self instanceof Player p)
+            return p;
+        if (self instanceof FishingHook hook)
+            return hook.getPlayerOwner();
+        if (context.getParamOrNull(LootContextParams.ATTACKING_ENTITY) instanceof Player p)
+            return p;
+        return null;
+    }
+
+    public static double lootLuck(LootContext context, boolean fishing)
+    {
+        Player player = playerFrom(context);
+        double playerLuck = of(player);
+        if (fishing && !BLConfig.LOOT_FISHING_COUNTS_LUCK_OF_THE_SEA.get())
+            return playerLuck;
+        double max = BLConfig.MAX_COUNTED_LUCK.get();
+        double contextLuck = Mth.clamp(context.getLuck(), -max, max);
+        return player == null ? contextLuck : Math.max(contextLuck, playerLuck);
+    }
+
+    public static void debug(String message, Object... args)
+    {
+        if (ready() && BLConfig.DEBUG_LOG.get())
+            BetterLuck.LOGGER.info("[luck] " + message, args);
+    }
+}

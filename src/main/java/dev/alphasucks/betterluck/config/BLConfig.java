@@ -1,0 +1,279 @@
+package dev.alphasucks.betterluck.config;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
+import java.util.stream.Collectors;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+public final class BLConfig
+{
+    public static final ModConfigSpec SPEC;
+    private static final String KEY = "betterluck.configuration.";
+
+    // ---------------------------------------------------------------- luck
+    public static final ModConfigSpec.DoubleValue MAX_COUNTED_LUCK;
+    public static final ModConfigSpec.BooleanValue NEGATIVE_LUCK_PENALTIES;
+
+    // ---------------------------------------------------------------- loot
+    public static final ModConfigSpec.BooleanValue LOOT_ENABLED;
+    public static final ModConfigSpec.DoubleValue LOOT_LUCK_OFFSET;
+    public static final ModConfigSpec.BooleanValue LOOT_FISHING_COUNTS_LUCK_OF_THE_SEA;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> LOOT_BLACKLISTED_ITEMS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> LOOT_BLACKLISTED_TABLES;
+    public static final LootProfile CHESTS;
+    public static final LootProfile ENTITIES;
+    public static final LootProfile FORTUNE;
+    public static final LootProfile FISHING;
+    public static final ModConfigSpec.BooleanValue ENCHANT_UPGRADE_ENABLED;
+    public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_MAX;
+    public static final ModConfigSpec.BooleanValue ENCHANT_UPGRADE_ALLOW_ABOVE_MAX;
+
+    // ---------------------------------------------------------------- overgeared
+    public static final ModConfigSpec.BooleanValue OG_ENABLED;
+    public static final ModConfigSpec.DoubleValue OG_PERFECT_ZONE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue OG_PERFECT_ZONE_MAX;
+    public static final ModConfigSpec.DoubleValue OG_GOOD_ZONE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue OG_GOOD_ZONE_MAX;
+    public static final ModConfigSpec.DoubleValue OG_QUALITY_BUMP_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue OG_QUALITY_BUMP_MAX;
+    public static final ModConfigSpec.BooleanValue OG_BUMP_TO_MASTER;
+    public static final ModConfigSpec.DoubleValue OG_BREAK_SAVE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue OG_BREAK_SAVE_MAX;
+    public static final ModConfigSpec.DoubleValue OG_LOOT_BUMP_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue OG_LOOT_BUMP_MAX;
+
+    // ---------------------------------------------------------------- locks
+    public static final ModConfigSpec.BooleanValue LOCKS_ENABLED;
+    public static final ModConfigSpec.DoubleValue LOCKS_FREE_PIN_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue LOCKS_FREE_PIN_MAX;
+    public static final ModConfigSpec.DoubleValue LOCKS_BREAK_SAVE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue LOCKS_BREAK_SAVE_MAX;
+    public static final ModConfigSpec.DoubleValue LOCKS_KEEP_PROGRESS_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue LOCKS_KEEP_PROGRESS_MAX;
+    public static final ModConfigSpec.BooleanValue LOCKS_LOOT_ENCHANTS;
+    public static final ModConfigSpec.DoubleValue LOCKS_LOOT_ENCHANT_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue LOCKS_LOOT_ENCHANT_MAX;
+
+    // ---------------------------------------------------------------- minevegas
+    public static final ModConfigSpec.BooleanValue CASINO_ENABLED;
+    public static final ModConfigSpec.BooleanValue CASINO_ROULETTE;
+    public static final ModConfigSpec.BooleanValue CASINO_SLOTS;
+    public static final ModConfigSpec.BooleanValue CASINO_WHEEL;
+    public static final ModConfigSpec.BooleanValue CASINO_PLINKO;
+    public static final ModConfigSpec.BooleanValue CASINO_DERBY;
+    public static final ModConfigSpec.BooleanValue CASINO_BLACKJACK;
+    public static final ModConfigSpec.DoubleValue CASINO_WIN_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue CASINO_WIN_MAX;
+    public static final ModConfigSpec.BooleanValue CASINO_UNSET_ODDS;
+    public static final ModConfigSpec.DoubleValue CASINO_BLACKJACK_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue CASINO_BLACKJACK_MAX;
+
+    // ---------------------------------------------------------------- debug
+    public static final ModConfigSpec.BooleanValue DEBUG_LOG;
+
+    public static final class LootProfile
+    {
+        public final ModConfigSpec.BooleanValue enabled;
+        public final ModConfigSpec.IntValue per;
+        public final ModConfigSpec.IntValue roll;
+        public final ModConfigSpec.DoubleValue chance;
+        public final ModConfigSpec.IntValue saturation;
+
+        LootProfile(ModConfigSpec.Builder b, String name, String what, boolean on, int per, int roll, double chance, int saturation)
+        {
+            b.comment(what).translation(KEY + name).push(name);
+            this.enabled = b.comment("Give extra loot rolls here at all.").translation(KEY + "enabled").define("enabled", on);
+            this.per = b.comment("Luck points needed for each step of extra rolls (after the luck offset).")
+                .translation(KEY + "luckPerStep").defineInRange("luckPerStep", per, 1, 1000);
+            this.roll = b.comment("Extra rolls of the loot table gained per step.")
+                .translation(KEY + "rollsPerStep").defineInRange("rollsPerStep", roll, 0, 1000);
+            this.chance = b.comment("Chance (0-1) that each extra roll actually happens.")
+                .translation(KEY + "rollChance").defineInRange("rollChance", chance, 0.0, 1.0);
+            this.saturation = b.comment("Above this many stacks, duplicate unstackable items start being thinned out so one item",
+                    "cannot fill the whole container. 0 turns the thinning off.")
+                .translation(KEY + "saturation").defineInRange("saturation", saturation, 0, 1000);
+            b.pop();
+        }
+    }
+
+    static
+    {
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+
+        b.comment("How luck is read. Luck is the luck attribute: Luck and Bad Luck potions, items and mods that",
+            "change it all count.").translation(KEY + "luck").push("luck");
+        MAX_COUNTED_LUCK = b.comment("Luck above this (and bad luck below minus this) is ignored.")
+            .translation(KEY + "maxCountedLuck").defineInRange("maxCountedLuck", 1024.0, 0.0, 1_000_000.0);
+        NEGATIVE_LUCK_PENALTIES = b.comment("If true, negative luck (Bad Luck) works against the player in the compat features:",
+                "worse casino odds, more lost pick durability and so on. Loot never goes below normal.")
+            .translation(KEY + "negativeLuckPenalties").define("negativeLuckPenalties", true);
+        b.pop();
+
+        b.comment("Extra loot rolls (the Useful Luck system). Which loot tables a profile covers is set by the",
+            "data/betterluck/loot_modifiers/*.json files, which a datapack can override.").translation(KEY + "loot").push("loot");
+        LOOT_ENABLED = b.comment("Master switch for all extra loot rolls.").translation(KEY + "enabled").define("enabled", true);
+        LOOT_LUCK_OFFSET = b.comment("Luck points ignored before extra rolls start. Useful Luck used 1 (your first luck point",
+                "did nothing); 0 makes every point count.")
+            .translation(KEY + "luckOffset").defineInRange("luckOffset", 1.0, 0.0, 1000.0);
+        LOOT_FISHING_COUNTS_LUCK_OF_THE_SEA = b.comment("For the fishing profile: count Luck of the Sea levels as luck.")
+            .translation(KEY + "fishingCountsLuckOfTheSea").define("fishingCountsLuckOfTheSea", true);
+        LOOT_BLACKLISTED_ITEMS = b.comment("Items that extra rolls never add (each extra roll skips them).")
+            .translation(KEY + "blacklistedItems").defineListAllowEmpty("blacklistedItems", List.of(
+                "minecraft:map",
+                "minecraft:filled_map",
+                "ars_additions:exploration_warp_scroll",
+                "ars_nouveau:exploration_scroll",
+                "the_bumblezone:honey_compass"
+            ), () -> "minecraft:stone", BLConfig::isResourceLocation);
+        LOOT_BLACKLISTED_TABLES = b.comment("Loot tables (regular expressions on the table id) that never get extra rolls.",
+                "Example: \"^mvs:.*\" skips every table in the mvs namespace.")
+            .translation(KEY + "blacklistedLootTables").defineListAllowEmpty("blacklistedLootTables", List.of(),
+                () -> "^example:.*", BLConfig::isRegex);
+        CHESTS = new LootProfile(b, "chests", "Container loot: chests, barrels, minecarts with chests, Lootr containers.",
+            true, 1, 1, 1.0, 27);
+        ENTITIES = new LootProfile(b, "entities", "Mob drops when a player gets the kill.", true, 2, 1, 0.1, 10);
+        FORTUNE = new LootProfile(b, "fortune", "Ore drops mined with Fortune.", true, 1, 1, 0.6, 12);
+        FISHING = new LootProfile(b, "fishing", "Fishing catches. Vanilla luck already improves fishing, so this is off by default.",
+            false, 2, 1, 0.25, 4);
+        b.comment("Luck can raise one enchantment on enchanted loot by a level.").translation(KEY + "enchantUpgrade").push("enchantUpgrade");
+        ENCHANT_UPGRADE_ENABLED = b.comment("Apply to all enchanted loot (Locks Reforged loot has its own switch below).")
+            .translation(KEY + "enabled").define("enabled", false);
+        ENCHANT_UPGRADE_PER_LUCK = b.comment("Chance per luck point for each enchanted item.")
+            .translation(KEY + "chancePerLuck").defineInRange("chancePerLuck", 0.02, 0.0, 1.0);
+        ENCHANT_UPGRADE_MAX = b.comment("Highest chance.").translation(KEY + "maxChance").defineInRange("maxChance", 0.25, 0.0, 1.0);
+        ENCHANT_UPGRADE_ALLOW_ABOVE_MAX = b.comment("Allow going past an enchantment's normal max level.")
+            .translation(KEY + "allowAboveMaxLevel").define("allowAboveMaxLevel", false);
+        b.pop();
+        b.pop();
+
+        b.comment("Overgeared compat. Only does anything when Overgeared is installed.").translation(KEY + "overgeared").push("overgeared");
+        OG_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        OG_PERFECT_ZONE_PER_LUCK = b.comment("Forging minigame: extra width of the perfect zone per luck point (the bar is 100 wide).")
+            .translation(KEY + "perfectZonePerLuck").defineInRange("perfectZonePerLuck", 0.5, 0.0, 100.0);
+        OG_PERFECT_ZONE_MAX = b.comment("Most extra perfect-zone width.").translation(KEY + "perfectZoneMax").defineInRange("perfectZoneMax", 4.0, 0.0, 100.0);
+        OG_GOOD_ZONE_PER_LUCK = b.comment("Forging minigame: extra width of the good zone per luck point.")
+            .translation(KEY + "goodZonePerLuck").defineInRange("goodZonePerLuck", 1.0, 0.0, 100.0);
+        OG_GOOD_ZONE_MAX = b.comment("Most extra good-zone width.").translation(KEY + "goodZoneMax").defineInRange("goodZoneMax", 8.0, 0.0, 100.0);
+        OG_QUALITY_BUMP_PER_LUCK = b.comment("Chance per luck point that a forged item comes out one quality tier higher.")
+            .translation(KEY + "qualityBumpPerLuck").defineInRange("qualityBumpPerLuck", 0.02, 0.0, 1.0);
+        OG_QUALITY_BUMP_MAX = b.comment("Highest quality-bump chance.").translation(KEY + "qualityBumpMax").defineInRange("qualityBumpMax", 0.2, 0.0, 1.0);
+        OG_BUMP_TO_MASTER = b.comment("Allow luck to bump Perfect to Masterwork (Overgeared has its own Masterwork chance).")
+            .translation(KEY + "bumpToMasterwork").define("bumpToMasterwork", false);
+        OG_BREAK_SAVE_PER_LUCK = b.comment("Chance per luck point that an item which would really break survives as Broken instead",
+                "(only when Overgeared's quality break system is on).")
+            .translation(KEY + "breakSavePerLuck").defineInRange("breakSavePerLuck", 0.03, 0.0, 1.0);
+        OG_BREAK_SAVE_MAX = b.comment("Highest break-save chance.").translation(KEY + "breakSaveMax").defineInRange("breakSaveMax", 0.5, 0.0, 1.0);
+        OG_LOOT_BUMP_PER_LUCK = b.comment("Chance per luck point that looted Overgeared gear rolls one quality tier higher.")
+            .translation(KEY + "lootQualityBumpPerLuck").defineInRange("lootQualityBumpPerLuck", 0.03, 0.0, 1.0);
+        OG_LOOT_BUMP_MAX = b.comment("Highest loot quality-bump chance.").translation(KEY + "lootQualityBumpMax").defineInRange("lootQualityBumpMax", 0.3, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Locks Reforged compat. Only does anything when Locks Reforged is installed.").translation(KEY + "locks").push("locks");
+        LOCKS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        LOCKS_FREE_PIN_PER_LUCK = b.comment("Chance per luck point that a wrong pin costs the lock pick no durability.")
+            .translation(KEY + "freeWrongPinPerLuck").defineInRange("freeWrongPinPerLuck", 0.03, 0.0, 1.0);
+        LOCKS_FREE_PIN_MAX = b.comment("Highest free-wrong-pin chance.").translation(KEY + "freeWrongPinMax").defineInRange("freeWrongPinMax", 0.4, 0.0, 1.0);
+        LOCKS_BREAK_SAVE_PER_LUCK = b.comment("Chance per luck point that a wrong pin which would break the pick is forgiven.")
+            .translation(KEY + "pickBreakSavePerLuck").defineInRange("pickBreakSavePerLuck", 0.05, 0.0, 1.0);
+        LOCKS_BREAK_SAVE_MAX = b.comment("Highest pick-break-save chance.").translation(KEY + "pickBreakSaveMax").defineInRange("pickBreakSaveMax", 0.5, 0.0, 1.0);
+        LOCKS_KEEP_PROGRESS_PER_LUCK = b.comment("Picking with an empty hand: chance per luck point that a wrong pin does not reset progress.")
+            .translation(KEY + "keepProgressPerLuck").defineInRange("keepProgressPerLuck", 0.04, 0.0, 1.0);
+        LOCKS_KEEP_PROGRESS_MAX = b.comment("Highest keep-progress chance.").translation(KEY + "keepProgressMax").defineInRange("keepProgressMax", 0.4, 0.0, 1.0);
+        LOCKS_LOOT_ENCHANTS = b.comment("Luck can raise an enchantment on locks and lock picks found in loot.")
+            .translation(KEY + "lootEnchantUpgrade").define("lootEnchantUpgrade", true);
+        LOCKS_LOOT_ENCHANT_PER_LUCK = b.comment("Chance per luck point for each enchanted lock or pick in loot.")
+            .translation(KEY + "lootEnchantPerLuck").defineInRange("lootEnchantPerLuck", 0.05, 0.0, 1.0);
+        LOCKS_LOOT_ENCHANT_MAX = b.comment("Highest chance.").translation(KEY + "lootEnchantMax").defineInRange("lootEnchantMax", 0.5, 0.0, 1.0);
+        b.pop();
+
+        b.comment("MineVegas Casino compat. Only does anything when MineVegas Casino is installed.",
+            "The player who starts a game is the one whose luck counts.").translation(KEY + "minevegas").push("minevegas");
+        CASINO_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        CASINO_ROULETTE = b.translation(KEY + "roulette").define("roulette", true);
+        CASINO_SLOTS = b.translation(KEY + "slotMachine").define("slotMachine", true);
+        CASINO_WHEEL = b.translation(KEY + "fortuneWheel").define("fortuneWheel", true);
+        CASINO_PLINKO = b.translation(KEY + "plinko").define("plinko", true);
+        CASINO_DERBY = b.translation(KEY + "duckDerby").define("duckDerby", true);
+        CASINO_BLACKJACK = b.translation(KEY + "blackjack").define("blackjack", true);
+        CASINO_WIN_PER_LUCK = b.comment("Roulette, slots, wheel, plinko and duck derby: win chance added per luck point, in percentage points.")
+            .translation(KEY + "winChancePerLuck").defineInRange("winChancePerLuck", 1.0, 0.0, 100.0);
+        CASINO_WIN_MAX = b.comment("Most win chance luck can add (or take away with bad luck), in percentage points.")
+            .translation(KEY + "winChanceMax").defineInRange("winChanceMax", 10.0, 0.0, 100.0);
+        CASINO_UNSET_ODDS = b.comment("Machines with no win chance set by the server play pure random. If true, luck still applies there:",
+                "the game then uses its natural odds plus the luck bonus. If false, luck only works where odds are set.")
+            .translation(KEY + "applyToUnsetOdds").define("applyToUnsetOdds", true);
+        CASINO_BLACKJACK_PER_LUCK = b.comment("Blackjack: dealer bias toward the player per luck point (MineVegas's own bias scale, -100 to 100).")
+            .translation(KEY + "blackjackBiasPerLuck").defineInRange("blackjackBiasPerLuck", 4.0, 0.0, 100.0);
+        CASINO_BLACKJACK_MAX = b.comment("Most bias luck can add or take away.").translation(KEY + "blackjackBiasMax").defineInRange("blackjackBiasMax", 30.0, 0.0, 100.0);
+        b.pop();
+
+        b.translation(KEY + "debug").push("debug");
+        DEBUG_LOG = b.comment("Log every luck calculation at info level. For testing only.").translation(KEY + "logLuckRolls").define("logLuckRolls", false);
+        b.pop();
+
+        SPEC = b.build();
+    }
+
+    private BLConfig() {}
+
+    private static boolean isResourceLocation(Object o)
+    {
+        return o instanceof String s && ResourceLocation.tryParse(s) != null;
+    }
+
+    private static boolean isRegex(Object o)
+    {
+        if (!(o instanceof String s))
+            return false;
+        try
+        {
+            Pattern.compile(s);
+            return true;
+        }
+        catch (PatternSyntaxException e)
+        {
+            return false;
+        }
+    }
+
+    // ---------------------------------------------------------------- cached lookups
+
+    private static List<? extends String> cachedItemSource;
+    private static Set<String> cachedItems = Set.of();
+    private static List<? extends String> cachedTableSource;
+    private static List<Pattern> cachedTables = List.of();
+
+    public static boolean isBlacklisted(Item item)
+    {
+        List<? extends String> src = LOOT_BLACKLISTED_ITEMS.get();
+        if (src != cachedItemSource)
+        {
+            cachedItems = src.stream().map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
+            cachedItemSource = src;
+        }
+        return cachedItems.contains(BuiltInRegistries.ITEM.getKey(item).toString());
+    }
+
+    public static boolean isTableBlacklisted(ResourceLocation table)
+    {
+        List<? extends String> src = LOOT_BLACKLISTED_TABLES.get();
+        if (src != cachedTableSource)
+        {
+            cachedTables = src.stream().map(Pattern::compile).toList();
+            cachedTableSource = src;
+        }
+        String id = table.toString();
+        for (Pattern p : cachedTables)
+            if (p.matcher(id).matches())
+                return true;
+        return false;
+    }
+}

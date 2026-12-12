@@ -1,0 +1,206 @@
+package dev.alphasucks.betterluck.loot;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import dev.alphasucks.betterluck.LuckMath;
+import dev.alphasucks.betterluck.config.BLConfig;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifier;
+
+public class LuckLootModifier extends LootModifier
+{
+    private static final Map<String, BLConfig.LootProfile> PROFILES = Map.of(
+        "chests", BLConfig.CHESTS,
+        "entities", BLConfig.ENTITIES,
+        "fortune", BLConfig.FORTUNE,
+        "fishing", BLConfig.FISHING);
+
+    private static final Codec<String> PROFILE = Codec.STRING.validate(s -> PROFILES.containsKey(s)
+        ? DataResult.success(s)
+        : DataResult.error(() -> "Unknown Better Luck profile " + s + ", expected one of " + PROFILES.keySet()));
+
+    public static final MapCodec<LuckLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).and(inst.group(
+        PROFILE.fieldOf("profile").forGetter(m -> m.profileName),
+        Codec.INT.optionalFieldOf("roll").forGetter(m -> m.roll),
+        Codec.INT.optionalFieldOf("per").forGetter(m -> m.per),
+        Codec.FLOAT.optionalFieldOf("chance").forGetter(m -> m.chance),
+        Codec.INT.optionalFieldOf("saturation").forGetter(m -> m.saturation)
+    )).apply(inst, LuckLootModifier::new));
+
+    private final String profileName;
+    private final BLConfig.LootProfile profile;
+    private final Optional<Integer> roll;
+    private final Optional<Integer> per;
+    private final Optional<Float> chance;
+    private final Optional<Integer> saturation;
+
+    public LuckLootModifier(LootItemCondition[] conditions, String profile, Optional<Integer> roll, Optional<Integer> per,
+                            Optional<Float> chance, Optional<Integer> saturation)
+    {
+        super(conditions);
+        this.profileName = profile;
+        this.profile = PROFILES.get(profile);
+        this.roll = roll;
+        this.per = per;
+        this.chance = chance;
+        this.saturation = saturation;
+    }
+
+    @Override
+    public MapCodec<? extends IGlobalLootModifier> codec()
+    {
+        return CODEC;
+    }
+
+    @Override
+    protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context)
+    {
+        if (Rerolls.active() || !LuckMath.ready() || !BLConfig.LOOT_ENABLED.get() || !this.profile.enabled.get())
+            return generatedLoot;
+        ResourceLocation tableId = context.getQueriedLootTableId();
+        if (tableId == null || BLConfig.isTableBlacklisted(tableId) || context.getLevel().getServer() == null)
+            return generatedLoot;
+
+        double luck = LuckMath.lootLuck(context, "fishing".equals(this.profileName)) - BLConfig.LOOT_LUCK_OFFSET.get();
+        if (luck <= 0)
+            return generatedLoot;
+
+        int per = Math.max(1, this.per.orElseGet(this.profile.per::get));
+        int roll = Math.max(0, this.roll.orElseGet(this.profile.roll::get));
+        float chance = this.chance.orElseGet(() -> this.profile.chance.get().floatValue());
+        int saturation = this.saturation.orElseGet(this.profile.saturation::get);
+        RandomSource random = context.getRandom();
+
+        int steps = (int) Math.floor(luck / per) * roll;
+        int extra = 0;
+        if (chance >= 1)
+            extra = steps;
+        else
+            for (int i = 0; i < steps; i++)
+                if (random.nextFloat() < chance)
+                    extra++;
+        LuckMath.debug("{} on {}: luck {} -> {} extra rolls", this.profileName, tableId, luck, extra);
+        if (extra <= 0)
+            return generatedLoot;
+
+        LootTable table = context.getLevel().getServer().reloadableRegistries()
+            .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, tableId));
+        if (table == LootTable.EMPTY)
+            return generatedLoot;
+        LootParams params = Rerolls.paramsFor(table, context);
+        if (params == null)
+        {
+            LuckMath.debug("{}: could not rebuild the roll's parameters, skipping", tableId);
+            return generatedLoot;
+        }
+
+        // As in Useful Luck: each extra roll rolls the table once and keeps up to `extra` of what came out, so one
+        // luck point adds a single item and high luck adds close to whole extra rolls.
+        ObjectArrayList<ItemStack> result = new ObjectArrayList<>();
+        for (int i = 0; i < extra; i++)
+        {
+            List<ItemStack> rolled = new ArrayList<>(Rerolls.roll(table, params, context));
+            rolled.removeIf(ItemStack::isEmpty);
+            List<ItemStack> picked = new ArrayList<>();
+            for (int n = 0; n < extra && !rolled.isEmpty(); n++)
+                picked.add(rolled.remove(random.nextInt(rolled.size())));
+            mergeLoot(result, picked);
+        }
+
+        if (saturation > 0 && result.size() > saturation)
+            thin(result, saturation, random);
+
+        // Merge the normal loot in after thinning so it is never thinned out.
+        mergeLoot(result, generatedLoot);
+        return splitOversized(result);
+    }
+
+    private static void thin(ObjectArrayList<ItemStack> result, int saturation, RandomSource random)
+    {
+        Map<String, List<Integer>> indices = new HashMap<>();
+        for (int i = 0; i < result.size(); i++)
+        {
+            ItemStack stack = result.get(i);
+            if (!stack.isStackable())
+                indices.computeIfAbsent(stack.getItem().getDescriptionId(), k -> new ArrayList<>()).add(i);
+        }
+        int total = result.size();
+        float base = total <= saturation * 1.25 ? 0.10f : total <= saturation * 2 ? 0.20f : 0.30f;
+        List<Integer> remove = new ArrayList<>();
+        int left = total;
+        outer:
+        for (List<Integer> copies : indices.values())
+        {
+            if (copies.size() < 2)
+                continue;
+            float p = Math.min(base * (copies.size() - 1), 0.95f);
+            for (int j = 0; j < copies.size() - 1; j++)
+            {
+                if (random.nextFloat() < p)
+                {
+                    remove.add(copies.get(j));
+                    if (--left <= saturation)
+                        break outer;
+                }
+            }
+        }
+        remove.sort(Collections.reverseOrder());
+        for (int i : remove)
+            result.remove(i);
+    }
+
+    static void mergeLoot(ObjectArrayList<ItemStack> into, List<ItemStack> from)
+    {
+        for (ItemStack item : from)
+        {
+            if (item == null || item.isEmpty())
+                continue;
+            boolean merged = false;
+            for (ItemStack existing : into)
+            {
+                if (existing.isStackable() && ItemStack.isSameItemSameComponents(existing, item))
+                {
+                    existing.grow(item.getCount());
+                    merged = true;
+                    break;
+                }
+            }
+            if (!merged)
+                into.add(item);
+        }
+    }
+
+    private static ObjectArrayList<ItemStack> splitOversized(ObjectArrayList<ItemStack> loot)
+    {
+        ObjectArrayList<ItemStack> out = new ObjectArrayList<>(loot.size());
+        for (ItemStack stack : loot)
+        {
+            int max = Math.max(1, stack.getMaxStackSize());
+            while (stack.getCount() > max)
+                out.add(stack.split(max));
+            if (!stack.isEmpty())
+                out.add(stack);
+        }
+        return out;
+    }
+}

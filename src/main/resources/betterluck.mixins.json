@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.alphasucks.betterluck.mixin",
+  "plugin": "dev.alphasucks.betterluck.mixin.BLMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LootItemMixin",
+    "overgeared.OGBreakMixin",
+    "overgeared.OGAnvilMixin",
+    "overgeared.OGLootMixin",
+    "locks.LockPickingMixin",
+    "locks.LocksLootMixin",
+    "minevegas.RouletteMixin",
+    "minevegas.SlotMachineMixin",
+    "minevegas.FortuneWheelMixin",
+    "minevegas.PlinkoMixin",
+    "minevegas.DuckDerbyMixin",
+    "minevegas.BlackjackMixin"
+  ],
+  "client": [
+    "overgeared.OGMinigameMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

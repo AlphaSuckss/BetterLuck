@@ -1,0 +1,54 @@
+package dev.alphasucks.betterluck.loot;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import dev.alphasucks.betterluck.LuckMath;
+import dev.alphasucks.betterluck.config.BLConfig;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifier;
+
+public class EnchantUpgradeModifier extends LootModifier
+{
+    public static final MapCodec<EnchantUpgradeModifier> CODEC =
+        RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, EnchantUpgradeModifier::new));
+
+    public EnchantUpgradeModifier(LootItemCondition[] conditions)
+    {
+        super(conditions);
+    }
+
+    @Override
+    public MapCodec<? extends IGlobalLootModifier> codec()
+    {
+        return CODEC;
+    }
+
+    @Override
+    protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context)
+    {
+        if (Rerolls.active() || !LuckMath.ready() || !BLConfig.ENCHANT_UPGRADE_ENABLED.get())
+            return loot;
+        double chance = LuckMath.positive(LuckMath.lootLuck(context, false),
+            BLConfig.ENCHANT_UPGRADE_PER_LUCK, BLConfig.ENCHANT_UPGRADE_MAX);
+        if (chance <= 0)
+            return loot;
+        // Locks Reforged items get their own roll (locks.lootEnchantUpgrade), so skip them here when that is on.
+        boolean locksHandled = ModList.get().isLoaded("locks") && BLConfig.LOCKS_ENABLED.get() && BLConfig.LOCKS_LOOT_ENCHANTS.get();
+        boolean aboveMax = BLConfig.ENCHANT_UPGRADE_ALLOW_ABOVE_MAX.get();
+        for (ItemStack stack : loot)
+        {
+            if (locksHandled && "locks".equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()))
+                continue;
+            if (EnchantUpgrade.tryUpgrade(stack, context.getRandom(), chance, aboveMax))
+                LuckMath.debug("enchant upgrade on {}", stack);
+        }
+        return loot;
+    }
+}

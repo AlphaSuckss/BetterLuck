@@ -12,6 +12,7 @@ out
 *.iws
 *.iml
 .idea
+.vscode
 
 # gradle
 build
@@ -22,5 +23,10 @@ eclipse
 run
 runs
 run-data
-
 repo
+
+# third-party mod jars used only for compiling and testing compat
+libs/
+
+# dev test logs
+run-*.log

@@ -1,0 +1,43 @@
+package dev.alphasucks.betterluck.loot;
+
+import java.util.regex.Pattern;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+
+public record LootTableMatchCondition(Pattern pattern) implements LootItemCondition
+{
+    private static final Codec<Pattern> PATTERN = Codec.STRING.comapFlatMap(s -> {
+        try
+        {
+            return DataResult.success(Pattern.compile(s));
+        }
+        catch (RuntimeException e)
+        {
+            return DataResult.error(() -> "Bad loot_table_id pattern " + s + ": " + e.getMessage());
+        }
+    }, Pattern::pattern);
+
+    public static final MapCodec<LootTableMatchCondition> CODEC =
+        PATTERN.fieldOf("loot_table_id").xmap(LootTableMatchCondition::new, LootTableMatchCondition::pattern);
+    public static final LootItemConditionType TYPE = new LootItemConditionType(CODEC);
+
+    @Override
+    public LootItemConditionType getType()
+    {
+        return TYPE;
+    }
+
+    @Override
+    public boolean test(LootContext context)
+    {
+        ResourceLocation id = context.getQueriedLootTableId();
+        return id != null && this.pattern.matcher(id.toString()).matches();
+    }
+}

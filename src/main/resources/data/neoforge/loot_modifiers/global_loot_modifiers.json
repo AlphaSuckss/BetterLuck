@@ -1,8 +1,10 @@
 {
+  "replace": false,
   "entries": [
-    "usefulluck:luck_modifier_chests",
-    "usefulluck:luck_modifier_entities",
-    "usefulluck:luck_modifier_fortune"
-  ],
-  "replace": false
+    "betterluck:luck_chests",
+    "betterluck:luck_entities",
+    "betterluck:luck_fortune",
+    "betterluck:luck_fishing",
+    "betterluck:enchant_upgrade"
+  ]
 }
