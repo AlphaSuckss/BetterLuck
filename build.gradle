@@ -40,27 +40,49 @@ neoForge {
     }
 }
 
-// Compat targets. Better Luck never ships or requires these: it compiles against them and, in the dev runs only,
-// loads them so the compat can be tested. Drop the jars in libs/ (gitignored); without them the build still works,
-// but the matching compat sources are left out.
-def compatJars = [
-        overgeared : 'libs/overgeared-neoforge-1.21.1-1.7.2.2.jar',
-        locks      : 'libs/locks_reforged-neoforge-1.21.1-1.8.3.jar',
-        minevegas  : 'libs/minevegas-casino-neoforge-1.21.1-1.0.4.jar',
+// Compat targets. Better Luck never ships or requires these: it compiles against them and, in the dev runs, can
+// load them so the compat can be tested. Drop the jars in libs/ (gitignored); a compat whose jars are missing is left
+// out of the build. Pick the mods a dev run loads with -Ptest_mods=overgeared,cobblemon,... (default: all present).
+def compat = [
+        overgeared    : [compile: ['overgeared-neoforge-1.21.1-1.7.2.2.jar']],
+        locks         : [compile: ['locks_reforged-neoforge-1.21.1-1.8.3.jar']],
+        minevegas     : [compile: ['minevegas-casino-neoforge-1.21.1-1.0.4.jar']],
+        cobblemon     : [compile: ['Cobblemon-neoforge-1.8.4+1.21.1.jar', 'kotlinforforge-5.13.0-all.jar'], compileExtra: ['kotlin-stdlib-2.4.21.jar']],
+        farmersdelight: [compile: ['FarmersDelight-1.21.1-1.3.4.jar']],
+        curios        : [compile: ['curios-neoforge-9.6.1+1.21.1.jar']],
+        accessories   : [compile: ['accessories-neoforge-1.1.0-beta.54+1.21.1.jar'], runtime: ['owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar']],
+        bountiful     : [compile: ['bountiful-neoforge-8.0.0-beta.2.jar', 'kotlinforforge-5.13.0-all.jar'], runtime: ['kambrik-neoforge-8.0.0-beta.2.jar']],
+        // No Better Luck code for these: loaded only to test that they work alongside it.
+        tide          : [runtime: ['tide-neoforge-1.21.1-2.1.1.jar', 'cloth-config-15.0.140-neoforge.jar']],
+        aquaculture   : [runtime: ['Aquaculture-1.21.1-2.7.22.jar']],
+        fishingreal   : [runtime: ['fishingreal-neoforge-1.21.1-1.9.1.jar']],
+        apotheosis    : [runtime: ['Apotheosis-1.21.1-8.9.0.jar', 'Placebo-1.21.1-9.9.4.jar', 'Patchouli-1.21.1-93-NEOFORGE.jar',
+                                   'ApothicAttributes-1.21.1-2.11.0.jar', 'ApothicEnchanting-1.21.1-1.6.4.jar', 'ApothicSpawners-1.21.1-1.4.0.jar']],
+        lootr         : [runtime: ['lootr-neoforge-1.21.1-1.11.38.127.jar']],
+        artifacts     : [runtime: ['artifacts-neoforge-13.2.5.jar']],
 ]
-compatJars.each { name, path ->
-    def jar = file(path)
-    if (jar.exists()) {
-        dependencies {
-            compileOnly files(jar)
-            if (!project.hasProperty("no_${name}_runtime")) {
-                runtimeOnly files(jar)
-            }
+def testMods = project.findProperty('test_mods')?.toString()?.split(',')?.collect { it.trim() } as Set
+def compileJars = [] as Set
+def runtimeJars = [] as Set
+compat.each { name, jars ->
+    // compileExtra: needed to compile only (the Kotlin stdlib, which Kotlin for Forge already provides in game).
+    def needed = (jars.compile ?: []) + (jars.runtime ?: [])
+    def present = (needed + (jars.compileExtra ?: [])).every { file("libs/$it").exists() }
+    if (jars.compile) {
+        if (present) {
+            compileJars.addAll(jars.compile + (jars.compileExtra ?: []))
+        } else {
+            sourceSets.main.java.exclude "dev/alphasucks/betterluck/compat/${name}/**", "dev/alphasucks/betterluck/mixin/${name}/**"
+            logger.lifecycle("Better Luck: jars for ${name} not in libs/, building without ${name} compat")
         }
-    } else {
-        sourceSets.main.java.exclude "dev/alphasucks/betterluck/compat/${name}/**", "dev/alphasucks/betterluck/mixin/${name}/**"
-        logger.lifecycle("Better Luck: ${path} not found, building without ${name} compat sources")
     }
+    if (present && (testMods == null || testMods.contains(name))) {
+        runtimeJars.addAll(needed)
+    }
+}
+dependencies {
+    compileJars.each { compileOnly files("libs/$it") }
+    runtimeJars.each { runtimeOnly files("libs/$it") }
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

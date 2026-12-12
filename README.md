@@ -2,7 +2,9 @@
 
 A NeoForge 1.21.1 mod that makes the **Luck** attribute actually do something. Better Luck is based on
 [Useful Luck](https://www.curseforge.com/minecraft/mc-mods/useful-luck) by azukaar (MIT). It keeps Useful Luck's
-extra loot rolls and adds luck support for **Overgeared**, **Locks Reforged** and **MineVegas Casino**.
+extra loot rolls and adds luck support for **Overgeared**, **Locks Reforged**, **MineVegas Casino**, **Cobblemon**,
+**Farmer's Delight**, **Bountiful**, **Curios** and **Accessories**. It also makes luck help at the enchanting table
+and shows your luck on screen.
 
 Anything that changes your luck counts: Luck and Bad Luck potions, gear and other mods.
 
@@ -19,6 +21,8 @@ Luck gives extra rolls of the loot table:
 | Ores mined with Fortune | a 60% chance of an extra roll per luck point, sometimes (10/20/30% at Fortune I/II/III) |
 | Fishing | off by default, since vanilla luck already helps fishing |
 
+The fishing setting also covers Aquaculture's lava and nether fishing, and Tide's bonus catches.
+
 Like Useful Luck, your first luck point does nothing and every point after it counts. You can change that with
 `luckOffset`.
 
@@ -32,6 +36,17 @@ What changed from Useful Luck:
 - **Everything is in the config.** The item blacklist, a loot table blacklist and each loot type's numbers are all
   there. Datapacks can still override the loot modifier files in `data/betterluck/loot_modifiers/`, and a number
   given in the JSON wins over the config.
+
+## Enchanting table
+
+When you enchant something at an enchanting table, luck may raise one of its new enchantments by a level: 3% per luck,
+up to 30%. It stops at each enchantment's max level unless you turn on `allowAboveMaxLevel`. This also works with
+tables from mods that report enchanting the vanilla way, such as Apothic Enchanting.
+
+## Luck display
+
+Your current luck is shown next to the hotbar: green when it's good, red when it's bad, hidden at 0. You can move it
+or turn it off in the client config (Mods > Better Luck > Config, then Client).
 
 ## Overgeared
 
@@ -66,16 +81,49 @@ If the server never set a machine's odds, MineVegas plays it at plain random. Be
 game's natural odds and adds your luck to them. You can turn this off with `applyToUnsetOdds`, so luck only counts
 where odds are set.
 
+## Cobblemon
+
+| Feature | Default |
+|---|---|
+| Pokémon spawning near you are more likely to be shiny | +10% per luck, up to twice as likely (1 in 8192 becomes 1 in 4096) |
+| A Pokémon you defeat rolls its drops one more time | 5% per luck, up to 50% |
+
+## Farmer's Delight
+
+On the cutting board, luck adds to the chance of each chance-based output (like the flint from gravel), the same way
+Fortune on the tool does: +2% per luck, up to +20%. It only counts when a player does the cutting.
+
+## Bountiful
+
+Bounties are made for the whole board before anyone looks at them, so luck can't make them rarer. Instead, luck adds
+to the item rewards when you cash a bounty in: +5% per luck, up to +50%.
+
+## Curios and Accessories
+
+A plain vanilla **Rabbit's Foot** can be worn in the charm slot for +1 luck (you can change the amount or turn it
+off). Accessories hides slots that it thinks nothing uses: if you don't see the charm slot, press the eye button at
+the top right of the accessories screen.
+
+Luck from any accessory you wear, from any mod, already counts everywhere in Better Luck.
+
+## Works with
+
+- **Apotheosis:** the extra loot rolls go through Apotheosis too, so extra gear can come out with affixes and gems.
+- **Lootr:** each player's own copy of a chest gets their luck's extra rolls.
+- **Tide**, **Aquaculture** and **Fishing Real:** luck already counts for their catches; see the fishing setting above.
+
 ## Bad luck
 
 With `negativeLuckPenalties` on (the default), bad luck works against you in the compat features. You get worse
 casino odds, narrower forging zones, a chance of a lower forged or looted quality, a higher break chance and double
-pick wear. Bad luck never takes loot away.
+pick wear. Shinies get rarer and cutting board bonuses shrink. Bad luck never takes loot away.
 
 ## Config
 
 The config is a per-world server config: `config/betterluck-server.toml`, synced to players when they join. You can
 edit it three ways:
+
+There's also a client config, `config/betterluck-client.toml`, for the luck display.
 
 - **In game:** Mods > Better Luck > Config. This works in singleplayer. On a dedicated server, NeoForge doesn't let
   players edit the server's config, so edit the file there instead.
@@ -88,17 +136,19 @@ runs when its mod is installed. `debug.logLuckRolls` logs every luck calculation
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.168 or newer.
-- Optional: Overgeared, Locks Reforged, MineVegas Casino.
+- Optional: Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Curios,
+  Accessories. None of them are needed.
 - Don't install it alongside Useful Luck. Better Luck already does everything Useful Luck does.
 
 ## Credits and license
 
 - Based on Useful Luck by azukaar, MIT License.
-- Overgeared, Locks Reforged and MineVegas Casino belong to their authors. Better Luck includes no code from them; it
+- Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Curios and Accessories belong
+  to their authors. Better Luck includes no code from them; it
   only hooks into them when they're installed.
 - Better Luck is MIT licensed. See [LICENCE](LICENCE).
 
 ## Building
 
-Put the three compat jars in `libs/` to build with compat (the file names are listed in `build.gradle`). Without
-them, the mod builds without the compat code. `gradlew build` puts the jar in `build/libs/`.
+Put the compat jars in `libs/` to build with compat (the file names are listed in `build.gradle`). A compat whose jars
+are missing is left out of the build. `-Ptest_mods=cobblemon,curios` picks which mods the test runs load. `gradlew build` puts the jar in `build/libs/`.

@@ -2,6 +2,6 @@
   "type": "betterluck:luck_modifier",
   "profile": "fishing",
   "conditions": [
-    { "condition": "betterluck:loot_table_match", "loot_table_id": "^minecraft:gameplay/fishing$" }
+    { "condition": "betterluck:loot_table_match", "loot_table_id": "^(minecraft:gameplay/fishing|aquaculture:gameplay/fishing/(lava|nether)/fishing|tide:gameplay/fishing/.+)$" }
   ]
 }

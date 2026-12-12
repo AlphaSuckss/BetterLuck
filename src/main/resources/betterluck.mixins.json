@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LootItemMixin",
+    "EnchantedItemTriggerMixin",
     "overgeared.OGBreakMixin",
     "overgeared.OGAnvilMixin",
     "overgeared.OGLootMixin",
@@ -16,7 +17,10 @@
     "minevegas.FortuneWheelMixin",
     "minevegas.PlinkoMixin",
     "minevegas.DuckDerbyMixin",
-    "minevegas.BlackjackMixin"
+    "minevegas.BlackjackMixin",
+    "farmersdelight.FDCuttingBoardMixin",
+    "farmersdelight.FDChanceResultMixin",
+    "bountiful.BountifulRewardMixin"
   ],
   "client": [
     "overgeared.OGMinigameMixin"

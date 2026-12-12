@@ -15,7 +15,9 @@ public final class BLMixinPlugin implements IMixinConfigPlugin
     private static final Map<String, String> COMPAT_MODS = Map.of(
         ".mixin.overgeared.", "overgeared",
         ".mixin.locks.", "locks",
-        ".mixin.minevegas.", "roulettecasino");
+        ".mixin.minevegas.", "roulettecasino",
+        ".mixin.farmersdelight.", "farmersdelight",
+        ".mixin.bountiful.", "bountiful");
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName)

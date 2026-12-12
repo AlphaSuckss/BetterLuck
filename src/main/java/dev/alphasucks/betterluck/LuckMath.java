@@ -6,7 +6,7 @@ import dev.alphasucks.betterluck.config.BLConfig;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -52,8 +52,9 @@ public final class LuckMath
         Entity self = context.getParamOrNull(LootContextParams.THIS_ENTITY);
         if (self instanceof Player p)
             return p;
-        if (self instanceof FishingHook hook)
-            return hook.getPlayerOwner();
+        // Fishing hooks (vanilla's, and modded ones like Tide's that are plain projectiles) belong to the angler.
+        if (self instanceof Projectile projectile && projectile.getOwner() instanceof Player p)
+            return p;
         if (context.getParamOrNull(LootContextParams.ATTACKING_ENTITY) instanceof Player p)
             return p;
         return null;

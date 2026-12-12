@@ -76,6 +76,33 @@ public final class BLConfig
     public static final ModConfigSpec.DoubleValue CASINO_BLACKJACK_PER_LUCK;
     public static final ModConfigSpec.DoubleValue CASINO_BLACKJACK_MAX;
 
+    // ---------------------------------------------------------------- enchanting table
+    public static final ModConfigSpec.BooleanValue ENCHANTING_ENABLED;
+    public static final ModConfigSpec.DoubleValue ENCHANTING_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue ENCHANTING_MAX;
+    public static final ModConfigSpec.BooleanValue ENCHANTING_ALLOW_ABOVE_MAX;
+
+    // ---------------------------------------------------------------- cobblemon
+    public static final ModConfigSpec.BooleanValue COBBLEMON_ENABLED;
+    public static final ModConfigSpec.DoubleValue COBBLEMON_SHINY_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue COBBLEMON_SHINY_MAX;
+    public static final ModConfigSpec.DoubleValue COBBLEMON_DROP_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue COBBLEMON_DROP_MAX;
+
+    // ---------------------------------------------------------------- farmer's delight
+    public static final ModConfigSpec.BooleanValue FD_ENABLED;
+    public static final ModConfigSpec.DoubleValue FD_CUTTING_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue FD_CUTTING_MAX;
+
+    // ---------------------------------------------------------------- accessories
+    public static final ModConfigSpec.BooleanValue CHARM_ENABLED;
+    public static final ModConfigSpec.DoubleValue CHARM_LUCK;
+
+    // ---------------------------------------------------------------- bountiful
+    public static final ModConfigSpec.BooleanValue BOUNTIFUL_ENABLED;
+    public static final ModConfigSpec.DoubleValue BOUNTIFUL_REWARD_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue BOUNTIFUL_REWARD_MAX;
+
     // ---------------------------------------------------------------- debug
     public static final ModConfigSpec.BooleanValue DEBUG_LOG;
 
@@ -213,6 +240,47 @@ public final class BLConfig
         CASINO_BLACKJACK_PER_LUCK = b.comment("Blackjack: dealer bias toward the player per luck point (MineVegas's own bias scale, -100 to 100).")
             .translation(KEY + "blackjackBiasPerLuck").defineInRange("blackjackBiasPerLuck", 4.0, 0.0, 100.0);
         CASINO_BLACKJACK_MAX = b.comment("Most bias luck can add or take away.").translation(KEY + "blackjackBiasMax").defineInRange("blackjackBiasMax", 30.0, 0.0, 100.0);
+        b.pop();
+
+        b.comment("Enchanting table: luck may raise one enchantment on the item you just enchanted by a level.").translation(KEY + "enchanting").push("enchanting");
+        ENCHANTING_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        ENCHANTING_PER_LUCK = b.comment("Chance per luck point.").translation(KEY + "upgradeChancePerLuck").defineInRange("upgradeChancePerLuck", 0.03, 0.0, 1.0);
+        ENCHANTING_MAX = b.comment("Highest chance.").translation(KEY + "upgradeChanceMax").defineInRange("upgradeChanceMax", 0.3, 0.0, 1.0);
+        ENCHANTING_ALLOW_ABOVE_MAX = b.comment("Allow going past an enchantment's normal max level.").translation(KEY + "allowAboveMaxLevel").define("allowAboveMaxLevel", false);
+        b.pop();
+
+        b.comment("Cobblemon compat. Only does anything when Cobblemon is installed.").translation(KEY + "cobblemon").push("cobblemon");
+        COBBLEMON_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        COBBLEMON_SHINY_PER_LUCK = b.comment("Shiny odds boost per luck point for Pokemon spawned near you. 0.1 means each luck point makes a",
+                "shiny 10% more likely (1 in 8192 becomes 1 in 4096 at luck 10). Bad luck makes shinies rarer the same way.")
+            .translation(KEY + "shinyBoostPerLuck").defineInRange("shinyBoostPerLuck", 0.1, 0.0, 100.0);
+        COBBLEMON_SHINY_MAX = b.comment("Largest boost: 1.0 means shinies at most twice as likely (or half as likely with bad luck).")
+            .translation(KEY + "shinyBoostMax").defineInRange("shinyBoostMax", 1.0, 0.0, 100.0);
+        COBBLEMON_DROP_PER_LUCK = b.comment("Chance per luck point that a defeated Pokemon rolls its drop table one extra time.")
+            .translation(KEY + "extraDropRollPerLuck").defineInRange("extraDropRollPerLuck", 0.05, 0.0, 1.0);
+        COBBLEMON_DROP_MAX = b.comment("Highest extra drop roll chance.").translation(KEY + "extraDropRollMax").defineInRange("extraDropRollMax", 0.5, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Farmer's Delight compat. Only does anything when Farmer's Delight is installed.").translation(KEY + "farmersdelight").push("farmersdelight");
+        FD_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        FD_CUTTING_PER_LUCK = b.comment("Cutting board: added chance per luck point for each chance-based output (works like Fortune on the knife).")
+            .translation(KEY + "cuttingBonusPerLuck").defineInRange("cuttingBonusPerLuck", 0.02, 0.0, 1.0);
+        FD_CUTTING_MAX = b.comment("Most added chance.").translation(KEY + "cuttingBonusMax").defineInRange("cuttingBonusMax", 0.2, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Curios and Accessories compat: a vanilla Rabbit's Foot can be worn in the charm slot for luck.",
+            "Luck from any worn accessory already counts everywhere in Better Luck.").translation(KEY + "accessories").push("accessories");
+        CHARM_ENABLED = b.translation(KEY + "rabbitFootCharm").define("rabbitFootCharm", true);
+        CHARM_LUCK = b.comment("Luck the worn Rabbit's Foot gives. Takes effect when it is next put on.")
+            .translation(KEY + "rabbitFootLuck").defineInRange("rabbitFootLuck", 1.0, 0.0, 1024.0);
+        b.pop();
+
+        b.comment("Bountiful compat. Only does anything when Bountiful is installed. Bounties are made for the whole board before",
+            "anyone looks at them, so luck works when you cash one in.").translation(KEY + "bountiful").push("bountiful");
+        BOUNTIFUL_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        BOUNTIFUL_REWARD_PER_LUCK = b.comment("Extra item rewards per luck point, as a share of the reward (0.05 = 5% more).")
+            .translation(KEY + "rewardBonusPerLuck").defineInRange("rewardBonusPerLuck", 0.05, 0.0, 10.0);
+        BOUNTIFUL_REWARD_MAX = b.comment("Most extra (0.5 = up to 50% more items).").translation(KEY + "rewardBonusMax").defineInRange("rewardBonusMax", 0.5, 0.0, 10.0);
         b.pop();
 
         b.translation(KEY + "debug").push("debug");

@@ -17,6 +17,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -48,10 +50,35 @@ public final class BetterLuck
         LOOT_MODIFIERS.register(modBus);
         LOOT_CONDITIONS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, BLConfig.SPEC);
+        modBus.addListener(BetterLuck::commonSetup);
         if (Boolean.getBoolean("betterluck.audit"))
             NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
                 LOGGER.info("Better Luck: auditing mixins (dev run)");
                 MixinEnvironment.getCurrentEnvironment().audit();
             });
+    }
+
+    private static void commonSetup(FMLCommonSetupEvent event)
+    {
+        event.enqueueWork(() -> {
+            initCompat("cobblemon", "cobblemon.CobblemonCompat");
+            initCompat("curios", "curios.CuriosCompat");
+            initCompat("accessories", "accessories.AccessoriesCompat");
+        });
+    }
+
+    private static void initCompat(String modId, String className)
+    {
+        if (!ModList.get().isLoaded(modId))
+            return;
+        try
+        {
+            Class.forName("dev.alphasucks.betterluck.compat." + className).getMethod("init").invoke(null);
+            LOGGER.info("Better Luck: {} compat on", modId);
+        }
+        catch (ReflectiveOperationException | LinkageError e)
+        {
+            LOGGER.warn("Better Luck: could not start {} compat, skipping it", modId, e);
+        }
     }
 }
