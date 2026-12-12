@@ -38,7 +38,7 @@ public abstract class LootrBrushableMixin
             .withLuck(player.getLuck())
             .withParameter(LootContextParams.THIS_ENTITY, player)
             .create(LootContextParamSets.CHEST);
-        ArchaeologyLuck.drop(level, self.getBlockPos(), self.getHitDirection(), ArchaeologyLuck.roll(player, table, params));
+        ArchaeologyLuck.drop(level, self.getBlockPos(), self.getHitDirection(), ArchaeologyLuck.roll(player, table, params, found));
         return found;
     }
 }

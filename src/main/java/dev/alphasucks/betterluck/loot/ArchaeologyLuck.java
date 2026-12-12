@@ -22,7 +22,7 @@ public final class ArchaeologyLuck
 {
     private ArchaeologyLuck() {}
 
-    public static ItemStack roll(@Nullable Player player, LootTable table, LootParams params)
+    public static ItemStack roll(@Nullable Player player, LootTable table, LootParams params, ItemStack find)
     {
         if (player == null || !LuckMath.ready() || !BLConfig.ARCHAEOLOGY_ENABLED.get())
             return ItemStack.EMPTY;
@@ -31,6 +31,11 @@ public final class ArchaeologyLuck
             return ItemStack.EMPTY;
         ObjectArrayList<ItemStack> items = table.getRandomItems(params);
         ItemStack bonus = items.isEmpty() ? ItemStack.EMPTY : items.getFirst();
+        if (bonus.getMaxStackSize() == 1 && ItemStack.isSameItem(bonus, find))
+        {
+            LuckMath.debug("archaeology bonus find for {} skipped: a second {}", player.getScoreboardName(), bonus);
+            return ItemStack.EMPTY;
+        }
         if (!bonus.isEmpty())
             LuckMath.debug("archaeology bonus find for {}: {}", player.getScoreboardName(), bonus);
         return bonus;

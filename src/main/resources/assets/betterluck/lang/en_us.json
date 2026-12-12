@@ -9,6 +9,7 @@
   "betterluck.configuration.blacklistedLootTables": "Blacklisted Loot Tables",
   "betterluck.configuration.bonusFindMax": "Bonus Find Chance Max",
   "betterluck.configuration.bonusFindPerLuck": "Bonus Find Chance per Luck",
+  "betterluck.configuration.bossUnstackables": "Boss Unique Drops",
   "betterluck.configuration.bountiful": "Bountiful",
   "betterluck.configuration.breakSave": "Break Save",
   "betterluck.configuration.breakSaveMax": "Break Save Max",

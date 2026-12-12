@@ -20,7 +20,7 @@ Luck gives extra rolls of the loot table:
 | Loot | Default |
 |---|---|
 | Chests, barrels and other containers | 1 extra roll per luck point |
-| Mobs killed by a player | a 10% chance of an extra roll for every 2 luck |
+| Mobs killed by a player | a 10% chance of an extra roll for every 2 luck; bosses never get extra unstackable drops |
 | Ores mined with Fortune | a 60% chance of an extra roll per luck point, sometimes (10/20/30% at Fortune I/II/III); never with Silk Touch |
 | Fishing | off by default, since vanilla luck already helps fishing |
 | Quest rewards rolled from a loot table with your luck | 1 extra roll for every 2 luck, 25% each |
@@ -30,13 +30,18 @@ The fishing setting also covers Aquaculture's lava and nether fishing, and Tide'
 
 Chest loot covers every table in a `chests/` folder, plus structure mods that keep their chest tables elsewhere:
 Moog's Temples Reimagined, Moog's Mineshafts Reimagined, Moog's Bountiful Structures, Sunken Spires, Luki's Crazy
-Chambers' boss rewards, ShellBound for Airship's barrels, Moog's Voyager Structures, Structory, and the King's Tribute bag from
-Kings & Monsters. Pots and suspicious sand and gravel in those mods are left alone: a pot holds one item, and brushing
+Chambers' boss rewards, ShellBound for Airship's barrels, Moog's Voyager Structures, Structory, the King's Tribute bag from
+Kings & Monsters, and most of The Twilight Forest's structure chests and barrels. Pots and suspicious sand and gravel in those mods are left alone: a pot holds one item, and brushing
 has its own bonus (below).
 
 A beaten trial spawner throws out one reward for each player who fought. Each reward now uses that player's luck,
 in vanilla trial chambers and in any mod's trial spawners (Moog's Mineshafts, Sunken Spires and others). Extra rolls
 never add trial keys or ominous trial keys, so vaults stay as they are.
+
+Bosses (mobs in the shared `c:bosses` tag: the Wither, L_Ender's Cataclysm's and The Twilight Forest's bosses, and
+other mods' that use the tag) still get extra rolls of stackable drops like ingots, scales and materials, but never a
+second copy of an unstackable one: a boss weapon, scepter, egg or music disc. `bossUnstackables` in `[loot.entities]`
+turns that back on.
 
 Like Useful Luck, your first luck point does nothing and every point after it counts. You can change that with
 `luckOffset`. One roll never gets more than 64 extra rolls (`maxExtraRolls`), however high the luck.
@@ -63,7 +68,9 @@ tables from mods that report enchanting the vanilla way, such as Apothic Enchant
 Brushing only ever gives one item, so extra rolls would be lost there. Instead, when you finish brushing suspicious
 sand, suspicious gravel or a modded brushable block, luck may turn up a second find from the same loot table: 4% per
 luck, up to 40%. This works with mods that add their own brushable blocks or archaeology loot, such as Better
-Archeology, Wan's Ancient Beasts and Sweety's Archaeology, and with Lootr's per-player brushable blocks.
+Archeology, Wan's Ancient Beasts and Sweety's Archaeology, and with Lootr's per-player brushable blocks. A bonus find
+is never a second copy of an unstackable find, such as the one-of-a-kind necklace in L_Ender's Cataclysm's Cursed
+Pyramid.
 
 ## Luck display
 
@@ -144,6 +151,10 @@ Luck from any accessory you wear, from any mod, already counts everywhere in Bet
 - **Apotheosis:** the extra loot rolls go through Apotheosis too, so extra gear can come out with affixes and gems.
 - **Lootr:** each player's own copy of a chest gets their luck's extra rolls, and each player's own brushing find can
   come with a bonus find.
+- **L_Ender's Cataclysm:** its structure chests, boss drops and Cursed Pyramid brushing all get luck.
+- **The Twilight Forest:** its structure chests and barrels, and its bosses' drop chests, get luck. Extra rolls never add a
+  Tower Key, Lamp of Cinders or Mazebreaker Pickaxe (they're on the item blacklist), and hitting a Death Tome doesn't
+  count as a kill.
 - **Tide**, **Aquaculture** and **Fishing Real:** luck already counts for their catches; see the fishing setting above.
 
 ## Bad luck

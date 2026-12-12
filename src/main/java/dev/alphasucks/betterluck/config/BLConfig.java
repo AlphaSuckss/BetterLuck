@@ -1,5 +1,7 @@
 package dev.alphasucks.betterluck.config;
 
+import javax.annotation.Nullable;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -133,8 +135,16 @@ public final class BLConfig
         public final ModConfigSpec.IntValue roll;
         public final ModConfigSpec.DoubleValue chance;
         public final ModConfigSpec.IntValue saturation;
+        @Nullable
+        public final ModConfigSpec.BooleanValue bossUnstackables;
 
         LootProfile(ModConfigSpec.Builder b, String name, String what, boolean on, int per, int roll, double chance, int saturation)
+        {
+            this(b, name, what, on, per, roll, chance, saturation, false);
+        }
+
+        LootProfile(ModConfigSpec.Builder b, String name, String what, boolean on, int per, int roll, double chance, int saturation,
+                    boolean bossOption)
         {
             b.comment(what).translation(KEY + name).push(name);
             this.enabled = b.comment("Give extra loot rolls here at all.").translation(KEY + "enabled").define("enabled", on);
@@ -147,6 +157,11 @@ public final class BLConfig
             this.saturation = b.comment("Above this many stacks, duplicate unstackable items start being thinned out so one item",
                     "cannot fill the whole container. 0 turns the thinning off.")
                 .translation(KEY + "saturation").defineInRange("saturation", saturation, 0, 1000);
+            this.bossUnstackables = !bossOption ? null
+                : b.comment("Let extra rolls on boss kills (mobs in the c:bosses tag) add unstackable items: weapons, trophies,",
+                        "eggs, music discs. Off by default so a boss's one-of-a-kind drop can't be doubled; stackable drops like",
+                        "ingots and materials still get extra.")
+                    .translation(KEY + "bossUnstackables").define("bossUnstackables", false);
             b.pop();
         }
     }
@@ -181,7 +196,11 @@ public final class BLConfig
                 "minecraft:filled_map",
                 "ars_additions:exploration_warp_scroll",
                 "ars_nouveau:exploration_scroll",
-                "the_bumblezone:honey_compass"
+                "the_bumblezone:honey_compass",
+                // Twilight Forest progression items, each placed once in its vault or key chest.
+                "twilightforest:tower_key",
+                "twilightforest:lamp_of_cinders",
+                "twilightforest:mazebreaker_pickaxe"
             ), () -> "minecraft:stone", BLConfig::isResourceLocation);
         LOOT_BLACKLISTED_TABLES = b.comment("Loot tables (regular expressions on the table id) that never get extra rolls.",
                 "Example: \"^mvs:.*\" skips every table in the mvs namespace.")
@@ -189,7 +208,7 @@ public final class BLConfig
                 () -> "^example:.*", BLConfig::isRegex);
         CHESTS = new LootProfile(b, "chests", "Container loot: chests, barrels, minecarts with chests, Lootr containers.",
             true, 1, 1, 1.0, 27);
-        ENTITIES = new LootProfile(b, "entities", "Mob drops when a player gets the kill.", true, 2, 1, 0.1, 10);
+        ENTITIES = new LootProfile(b, "entities", "Mob drops when a player gets the kill.", true, 2, 1, 0.1, 10, true);
         FORTUNE = new LootProfile(b, "fortune", "Ore drops mined with Fortune.", true, 1, 1, 0.6, 12);
         FISHING = new LootProfile(b, "fishing", "Fishing catches. Vanilla luck already improves fishing, so this is off by default.",
             false, 2, 1, 0.25, 4);

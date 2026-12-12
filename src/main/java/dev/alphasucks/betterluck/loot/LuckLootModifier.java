@@ -19,12 +19,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 
@@ -124,6 +127,10 @@ public class LuckLootModifier extends LootModifier
             return generatedLoot;
         }
 
+        // A boss's one-of-a-kind drops (weapons, trophies...) are never doubled unless the config allows it.
+        boolean bossKill = this.profile == BLConfig.ENTITIES && !BLConfig.ENTITIES.bossUnstackables.get()
+            && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Entity entity && entity.getType().is(Tags.EntityTypes.BOSSES);
+
         // As in Useful Luck: each extra roll rolls the table once and keeps up to `extra` of what came out, so one
         // luck point adds a single item and high luck adds close to whole extra rolls.
         ObjectArrayList<ItemStack> result = new ObjectArrayList<>();
@@ -133,6 +140,8 @@ public class LuckLootModifier extends LootModifier
             rolled.removeIf(ItemStack::isEmpty);
             if (spawner)
                 rolled.removeIf(s -> s.is(Items.TRIAL_KEY) || s.is(Items.OMINOUS_TRIAL_KEY));
+            if (bossKill)
+                rolled.removeIf(s -> s.getMaxStackSize() == 1);
             List<ItemStack> picked = new ArrayList<>();
             for (int n = 0; n < extra && !rolled.isEmpty(); n++)
                 picked.add(rolled.remove(random.nextInt(rolled.size())));

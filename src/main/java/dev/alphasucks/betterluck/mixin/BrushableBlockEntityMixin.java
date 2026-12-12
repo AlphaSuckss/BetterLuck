@@ -43,7 +43,7 @@ public abstract class BrushableBlockEntityMixin
                                                                @Local LootParams params, @Local(argsOnly = true) Player player)
     {
         // Same loot parameters vanilla (or a mod changing them) built for the usual find.
-        this.betterluck$bonusFind = ArchaeologyLuck.roll(player, table, params);
+        this.betterluck$bonusFind = ArchaeologyLuck.roll(player, table, params, items.isEmpty() ? ItemStack.EMPTY : items.getFirst());
         return items;
     }
 

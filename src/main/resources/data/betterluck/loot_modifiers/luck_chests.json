@@ -14,7 +14,8 @@
         { "condition": "betterluck:loot_table_match", "loot_table_id": "^joshie:(?!archaeology/).*" },
         { "condition": "betterluck:loot_table_match", "loot_table_id": "^crazy_chambers:boss_reward.*" },
         { "condition": "betterluck:loot_table_match", "loot_table_id": "^shellbound_for_airship:barrels/.*" },
-        { "condition": "betterluck:loot_table_match", "loot_table_id": "^kingsandmonsters:gameplay/kings_tribute_bag$" }
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^kingsandmonsters:gameplay/kings_tribute_bag$" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^twilightforest:(hill_[123]|hedge_(maze|cloth)|(fancy_)?well|labyrinth_(room|dead_end|vault|vault_jackpot)|darktower_(cache|key)|tree_cache|fallen_trunk_loot|foundation_basement|stronghold_(cache|room)|aurora_(cache|room)|troll_(garden|vault|vault_with_lamp)|graveyard|camp_tent|quest_grove_dropper)$" }
       ]
     }
   ]
