@@ -7,7 +7,14 @@
       "terms": [
         { "condition": "betterluck:loot_table_match", "loot_table_id": "^.*?:chests/.*" },
         { "condition": "betterluck:loot_table_match", "loot_table_id": "^mvs:.*" },
-        { "condition": "betterluck:loot_table_match", "loot_table_id": "^structory[_:].*" }
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^structory[_:].*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^mtr:(?!.*(decorated_pot|suspicious|empty)).*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^mmr:(?!.*(/pot|suspicious|trial_spawner|empty)).*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^mbs:(?!empty$).*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^joshie:(?!archaeology/).*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^crazy_chambers:boss_reward.*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^shellbound_for_airship:barrels/.*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^kingsandmonsters:gameplay/kings_tribute_bag$" }
       ]
     }
   ]

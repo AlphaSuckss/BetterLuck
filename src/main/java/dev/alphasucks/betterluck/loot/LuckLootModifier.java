@@ -33,7 +33,8 @@ public class LuckLootModifier extends LootModifier
         "chests", BLConfig.CHESTS,
         "entities", BLConfig.ENTITIES,
         "fortune", BLConfig.FORTUNE,
-        "fishing", BLConfig.FISHING);
+        "fishing", BLConfig.FISHING,
+        "quests", BLConfig.QUESTS);
 
     private static final Codec<String> PROFILE = Codec.STRING.validate(s -> PROFILES.containsKey(s)
         ? DataResult.success(s)

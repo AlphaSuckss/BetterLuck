@@ -61,6 +61,8 @@ def compat = [
                                    'ApothicAttributes-1.21.1-2.11.0.jar', 'ApothicEnchanting-1.21.1-1.6.4.jar', 'ApothicSpawners-1.21.1-1.4.0.jar']],
         lootr         : [runtime: ['lootr-neoforge-1.21.1-1.11.38.127.jar']],
         artifacts     : [runtime: ['artifacts-neoforge-13.2.5.jar']],
+        // Has its own hook in the brushing code; tested alongside Better Luck's archaeology hook.
+        wab           : [runtime: ['wan_ancient_beasts-neoforge_1.21.1_1.4.3.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar']],
 ]
 def testMods = project.findProperty('test_mods')?.toString()?.split(',')?.collect { it.trim() } as Set
 def compileJars = [] as Set

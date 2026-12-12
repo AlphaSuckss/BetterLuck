@@ -23,8 +23,14 @@ Luck gives extra rolls of the loot table:
 | Mobs killed by a player | a 10% chance of an extra roll for every 2 luck |
 | Ores mined with Fortune | a 60% chance of an extra roll per luck point, sometimes (10/20/30% at Fortune I/II/III) |
 | Fishing | off by default, since vanilla luck already helps fishing |
+| Quest rewards rolled from a loot table with your luck | 1 extra roll for every 2 luck, 25% each |
 
 The fishing setting also covers Aquaculture's lava and nether fishing, and Tide's bonus catches.
+
+Chest loot covers every table in a `chests/` folder, plus structure mods that keep their chest tables elsewhere:
+Moog's Temples Reimagined, Moog's Mineshafts Reimagined, Moog's Bountiful Structures, Sunken Spires, Luki's Crazy
+Chambers' boss rewards, ShellBound for Airship's barrels, Moog's Voyager Structures, Structory, and the King's Tribute bag from
+Kings & Monsters. Pots, suspicious sand and gravel, and trial spawners in those mods are left alone.
 
 Like Useful Luck, your first luck point does nothing and every point after it counts. You can change that with
 `luckOffset`.
@@ -45,6 +51,13 @@ What changed from Useful Luck:
 When you enchant something at an enchanting table, luck may raise one of its new enchantments by a level: 3% per luck,
 up to 30%. It stops at each enchantment's max level unless you turn on `allowAboveMaxLevel`. This also works with
 tables from mods that report enchanting the vanilla way, such as Apothic Enchanting.
+
+## Archaeology
+
+Brushing only ever gives one item, so extra rolls would be lost there. Instead, when you finish brushing suspicious
+sand, suspicious gravel or a modded brushable block, luck may turn up a second find from the same loot table: 4% per
+luck, up to 40%. This works with mods that add their own brushable blocks or archaeology loot, such as Better
+Archeology, Wan's Ancient Beasts and Sweety's Archaeology.
 
 ## Luck display
 
@@ -107,6 +120,11 @@ Fortune on the tool does: +2% per luck, up to +20%. It only counts when a player
 Bounties are made for the whole board before anyone looks at them, so luck can't make them rarer. Instead, luck adds
 to the item rewards when you cash a bounty in: +5% per luck, up to +50%.
 
+## Kingdoms: Villager Retaliation
+
+Quest rewards are rolled from loot tables with your luck, so they get the extra rolls in the quest rewards row above.
+Villager drops from its profession tables count as mob drops.
+
 ## Curios and Accessories
 
 A plain vanilla **Rabbit's Foot** can be worn in the charm slot for +1 luck (you can change the amount or turn it
@@ -132,12 +150,12 @@ pick wear. Shinies get rarer and cutting board bonuses shrink. Bad luck never ta
 The config is a per-world server config: `config/betterluck-server.toml`, synced to players when they join. You can
 edit it three ways:
 
-There's also a client config, `config/betterluck-client.toml`, for the luck display.
-
 - **In game:** Mods > Better Luck > Config. This works in singleplayer. On a dedicated server, NeoForge doesn't let
   players edit the server's config, so edit the file there instead.
 - **In the file:** changes are picked up while the game is running.
 - **With a datapack**, for which loot tables each loot type covers.
+
+There's also a client config, `config/betterluck-client.toml`, for the luck display.
 
 Every chance has a "per luck" value and a cap. Each mod's section has its own on/off switch. Each compat feature only
 runs when its mod is installed. `debug.logLuckRolls` logs every luck calculation, for testing.

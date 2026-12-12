@@ -31,6 +31,7 @@ public final class BLConfig
     public static final LootProfile ENTITIES;
     public static final LootProfile FORTUNE;
     public static final LootProfile FISHING;
+    public static final LootProfile QUESTS;
     public static final ModConfigSpec.BooleanValue ENCHANT_UPGRADE_ENABLED;
     public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_PER_LUCK;
     public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_MAX;
@@ -83,6 +84,11 @@ public final class BLConfig
     public static final ModConfigSpec.DoubleValue ENCHANTING_PER_LUCK;
     public static final ModConfigSpec.DoubleValue ENCHANTING_MAX;
     public static final ModConfigSpec.BooleanValue ENCHANTING_ALLOW_ABOVE_MAX;
+
+    // ---------------------------------------------------------------- archaeology
+    public static final ModConfigSpec.BooleanValue ARCHAEOLOGY_ENABLED;
+    public static final ModConfigSpec.DoubleValue ARCHAEOLOGY_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue ARCHAEOLOGY_MAX;
 
     // ---------------------------------------------------------------- cobblemon
     public static final ModConfigSpec.BooleanValue COBBLEMON_ENABLED;
@@ -172,6 +178,8 @@ public final class BLConfig
         FORTUNE = new LootProfile(b, "fortune", "Ore drops mined with Fortune.", true, 1, 1, 0.6, 12);
         FISHING = new LootProfile(b, "fishing", "Fishing catches. Vanilla luck already improves fishing, so this is off by default.",
             false, 2, 1, 0.25, 4);
+        QUESTS = new LootProfile(b, "quests", "Quest rewards that mods roll from loot tables with your luck, such as Kingdoms: Villager Retaliation's.",
+            true, 2, 1, 0.25, 8);
         b.comment("Luck can raise one enchantment on enchanted loot by a level.").translation(KEY + "enchantUpgrade").push("enchantUpgrade");
         ENCHANT_UPGRADE_ENABLED = b.comment("Apply to all enchanted loot (Locks Reforged loot has its own switch below).")
             .translation(KEY + "enabled").define("enabled", false);
@@ -252,6 +260,13 @@ public final class BLConfig
         ENCHANTING_PER_LUCK = b.comment("Chance per luck point.").translation(KEY + "upgradeChancePerLuck").defineInRange("upgradeChancePerLuck", 0.03, 0.0, 1.0);
         ENCHANTING_MAX = b.comment("Highest chance.").translation(KEY + "upgradeChanceMax").defineInRange("upgradeChanceMax", 0.3, 0.0, 1.0);
         ENCHANTING_ALLOW_ABOVE_MAX = b.comment("Allow going past an enchantment's normal max level.").translation(KEY + "allowAboveMaxLevel").define("allowAboveMaxLevel", false);
+        b.pop();
+
+        b.comment("Archaeology: when you finish brushing suspicious sand, gravel or a modded brushable block, luck may",
+            "turn up a second find from the same loot table.").translation(KEY + "archaeology").push("archaeology");
+        ARCHAEOLOGY_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        ARCHAEOLOGY_PER_LUCK = b.comment("Chance per luck point of a second find.").translation(KEY + "bonusFindPerLuck").defineInRange("bonusFindPerLuck", 0.04, 0.0, 1.0);
+        ARCHAEOLOGY_MAX = b.comment("Highest chance.").translation(KEY + "bonusFindMax").defineInRange("bonusFindMax", 0.4, 0.0, 1.0);
         b.pop();
 
         b.comment("Cobblemon compat. Only does anything when Cobblemon is installed.").translation(KEY + "cobblemon").push("cobblemon");

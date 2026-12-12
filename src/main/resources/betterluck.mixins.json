@@ -7,6 +7,7 @@
   "mixins": [
     "LootItemMixin",
     "EnchantedItemTriggerMixin",
+    "BrushableBlockEntityMixin",
     "overgeared.OGBreakMixin",
     "overgeared.OGAnvilMixin",
     "overgeared.OGLootMixin",
