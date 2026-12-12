@@ -36,18 +36,21 @@ public class EnchantUpgradeModifier extends LootModifier
     {
         if (Rerolls.active() || !LuckMath.ready() || !BLConfig.ENCHANT_UPGRADE_ENABLED.get())
             return loot;
-        double chance = LuckMath.positive(LuckMath.lootLuck(context, false),
-            BLConfig.ENCHANT_UPGRADE_PER_LUCK, BLConfig.ENCHANT_UPGRADE_MAX);
-        if (chance <= 0)
+        double luck = LuckMath.lootLuck(context, false);
+        double chance = LuckMath.positive(luck, BLConfig.ENCHANT_UPGRADE_PER_LUCK, BLConfig.ENCHANT_UPGRADE_MAX);
+        double overMax = BLConfig.ENCHANT_UPGRADE_OVER_MAX.get()
+            ? LuckMath.positive(luck, BLConfig.ENCHANT_UPGRADE_OVER_MAX_PER_LUCK, BLConfig.ENCHANT_UPGRADE_OVER_MAX_MAX) : 0;
+        if (chance <= 0 && overMax <= 0)
             return loot;
         // Locks Reforged items get their own roll (locks.lootEnchantUpgrade), so skip them here when that is on.
         boolean locksHandled = ModList.get().isLoaded("locks") && StartupConfig.enabled("locks") && BLConfig.LOCKS_ENABLED.get() && BLConfig.LOCKS_LOOT_ENCHANTS.get();
-        boolean aboveMax = BLConfig.ENCHANT_UPGRADE_ALLOW_ABOVE_MAX.get();
         for (ItemStack stack : loot)
         {
             if (locksHandled && "locks".equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()))
                 continue;
-            if (EnchantUpgrade.tryUpgrade(stack, context.getRandom(), chance, aboveMax))
+            if (EnchantUpgrade.tryOverMax(stack, context.getRandom(), overMax))
+                LuckMath.debug("enchant over max on {}", stack);
+            if (EnchantUpgrade.tryUpgrade(stack, context.getRandom(), chance))
                 LuckMath.debug("enchant upgrade on {}", stack);
         }
         return loot;

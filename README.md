@@ -61,8 +61,14 @@ What changed from Useful Luck:
 ## Enchanting table
 
 When you enchant something at an enchanting table, luck may raise one of its new enchantments by a level: 3% per luck,
-up to 30%. It stops at each enchantment's max level unless you turn on `allowAboveMaxLevel`. This also works with
-tables from mods that report enchanting the vanilla way, such as Apothic Enchanting.
+up to 30%. That stops at each enchantment's max level.
+
+A separate roll can take an enchantment that came out at its max **one level past it**, such as Sharpness VI: 1% per
+luck, up to 10%. Never more than one level past, and never curses or one-level enchantments like Mending or Silk
+Touch. Turn it off with `overMax = false` in `[enchanting]`. Enchanted loot (`[loot.enchantUpgrade]`, off by default)
+has the same roll with its own settings.
+
+This also works with tables from mods that report enchanting the vanilla way, such as Apothic Enchanting.
 
 ## Villager trades
 

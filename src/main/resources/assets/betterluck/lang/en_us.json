@@ -1,7 +1,6 @@
 {
   "betterluck.configuration.accessories": "Curios and Accessories",
   "betterluck.configuration.aether": "The Aether",
-  "betterluck.configuration.allowAboveMaxLevel": "Allow Above Max Level",
   "betterluck.configuration.amberMax": "Max Second Roll Chance",
   "betterluck.configuration.amberPerLuck": "Second Roll per Luck",
   "betterluck.configuration.ambrosiumMax": "Max Another Try Chance",
@@ -104,6 +103,9 @@
   "betterluck.configuration.negativeLuckPenalties": "Negative Luck Penalties",
   "betterluck.configuration.offsetX": "Offset X",
   "betterluck.configuration.offsetY": "Offset Y",
+  "betterluck.configuration.overMax": "One Level Past Max",
+  "betterluck.configuration.overMaxChanceMax": "Max Past Max Chance",
+  "betterluck.configuration.overMaxChancePerLuck": "Past Max Chance per Luck",
   "betterluck.configuration.overgeared": "Overgeared",
   "betterluck.configuration.perfectZoneMax": "Perfect Zone Max",
   "betterluck.configuration.perfectZonePerLuck": "Perfect Zone per Luck",

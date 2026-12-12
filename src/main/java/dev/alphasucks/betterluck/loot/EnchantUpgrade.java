@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.Holder;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.RandomSource;
@@ -15,7 +16,17 @@ public final class EnchantUpgrade
 {
     private EnchantUpgrade() {}
 
-    public static boolean tryUpgrade(ItemStack stack, RandomSource random, double chance, boolean aboveMax)
+    public static boolean tryUpgrade(ItemStack stack, RandomSource random, double chance)
+    {
+        return raise(stack, random, chance, false);
+    }
+
+    public static boolean tryOverMax(ItemStack stack, RandomSource random, double chance)
+    {
+        return raise(stack, random, chance, true);
+    }
+
+    private static boolean raise(ItemStack stack, RandomSource random, double chance, boolean overMax)
     {
         if (chance <= 0 || stack.isEmpty())
             return false;
@@ -28,7 +39,11 @@ public final class EnchantUpgrade
         for (Holder<Enchantment> holder : enchantments.keySet())
         {
             int level = enchantments.getLevel(holder);
-            if (level < 255 && (aboveMax || level < holder.value().getMaxLevel()))
+            int max = holder.value().getMaxLevel();
+            boolean fits = overMax
+                ? level == max && max > 1 && max < 255 && !holder.is(EnchantmentTags.CURSE)
+                : level < max;
+            if (fits)
                 candidates.add(holder);
         }
         if (candidates.isEmpty())

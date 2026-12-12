@@ -23,12 +23,21 @@ public abstract class LocksLootMixin
     {
         if (!LuckMath.ready() || !BLConfig.LOCKS_ENABLED.get() || !BLConfig.LOCKS_LOOT_ENCHANTS.get())
             return;
-        double chance = LuckMath.positive(LuckMath.lootLuck(context, false), BLConfig.LOCKS_LOOT_ENCHANT_PER_LUCK, BLConfig.LOCKS_LOOT_ENCHANT_MAX);
-        if (chance <= 0)
+        double luck = LuckMath.lootLuck(context, false);
+        double chance = LuckMath.positive(luck, BLConfig.LOCKS_LOOT_ENCHANT_PER_LUCK, BLConfig.LOCKS_LOOT_ENCHANT_MAX);
+        // One level past the max uses the enchanted loot settings ([loot.enchantUpgrade] overMax).
+        double overMax = BLConfig.ENCHANT_UPGRADE_OVER_MAX.get()
+            ? LuckMath.positive(luck, BLConfig.ENCHANT_UPGRADE_OVER_MAX_PER_LUCK, BLConfig.ENCHANT_UPGRADE_OVER_MAX_MAX) : 0;
+        if (chance <= 0 && overMax <= 0)
             return;
         for (ItemStack stack : cir.getReturnValue())
-            if ("locks".equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())
-                && EnchantUpgrade.tryUpgrade(stack, context.getRandom(), chance, BLConfig.ENCHANT_UPGRADE_ALLOW_ABOVE_MAX.get()))
+        {
+            if (!"locks".equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()))
+                continue;
+            if (EnchantUpgrade.tryOverMax(stack, context.getRandom(), overMax))
+                LuckMath.debug("locks: loot enchant over max on {}", stack);
+            if (EnchantUpgrade.tryUpgrade(stack, context.getRandom(), chance))
                 LuckMath.debug("locks: loot enchant raised on {}", stack);
+        }
     }
 }
