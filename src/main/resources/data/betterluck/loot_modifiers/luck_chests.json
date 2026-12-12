@@ -5,7 +5,7 @@
     {
       "condition": "minecraft:any_of",
       "terms": [
-        { "condition": "betterluck:loot_table_match", "loot_table_id": "^(?!irons_spellbooks:chests/(trial_chambers/)?additional_|[^:]*:chests/trial_chambers/reward).*?:chests/.*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^(?!irons_spellbooks:chests/(trial_chambers/)?additional_).*?:chests/.*" },
         { "condition": "betterluck:loot_table_match", "loot_table_id": "^.*?:barrels/.*" },
         { "condition": "betterluck:loot_table_match", "loot_table_id": "^iceandfire:chest/.*" },
         { "condition": "betterluck:loot_table_match", "loot_table_id": "^mvs:.*" },
