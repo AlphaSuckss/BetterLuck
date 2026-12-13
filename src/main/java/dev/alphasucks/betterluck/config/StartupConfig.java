@@ -32,10 +32,12 @@ public final class StartupConfig
         new Entry("compat", "iceandfire", "Ice and Fire compat (dragon harvests, troll weapons, hippocampus taming, cockatrice eggs, pixies)."),
         new Entry("compat", "exdeorum", "Ex Deorum compat (sieving, hammering and crooking by hand)."),
         new Entry("compat", "aether", "The Aether compat (Holystone ambrosium, Candy Cane Sword, Pig Slayer, Sheepuff wool, golden amber)."),
+        new Entry("compat", "villageroverhaul", "Villager Overhaul compat (keeps the villager discount when it sets prices)."),
         new Entry("features", "archaeology", "The archaeology bonus find (hooks into brushing)."),
         new Entry("features", "trialSpawners", "Luck for trial spawner rewards (hooks into trial spawners)."),
         new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."),
-        new Entry("features", "villagerDiscount", "Villager trade discount (hooks into villagers' per-player prices)."));
+        new Entry("features", "villagerDiscount", "Villager and wandering trader discount (hooks into villagers' per-player prices and the trade screen)."),
+        new Entry("features", "containers", "Chest luck for any container loot, whatever the table is called (hooks into filling containers and breaking blocks)."));
 
     private static Map<String, Boolean> values;
 

@@ -11,6 +11,9 @@
     "TrialSpawnerMixin",
     "TrialSpawnerDataAccessor",
     "VillagerPricesMixin",
+    "MerchantMenuAccessor",
+    "LootTableFillMixin",
+    "BlockBreakMixin",
     "overgeared.OGBreakMixin",
     "overgeared.OGAnvilMixin",
     "overgeared.OGLootMixin",
@@ -57,7 +60,9 @@
     "aether.AetherPigSlayerMixin",
     "aether.AetherShearsMixin",
     "aether.AetherSheepuffMixin",
-    "aether.AetherGoldenAmberMixin"
+    "aether.AetherGoldenAmberMixin",
+    "villageroverhaul.VOGenerosityMixin",
+    "villageroverhaul.VOHoarderOffersMixin"
   ],
   "client": [
     "overgeared.OGMinigameMixin"

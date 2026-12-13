@@ -29,14 +29,18 @@ public final class BLMixinPlugin implements IMixinConfigPlugin
         Map.entry(".mixin.tensura.", new Compat("tensura", "tensura", false)),
         Map.entry(".mixin.iceandfire.", new Compat("iceandfire", "iceandfire", true)),
         Map.entry(".mixin.exdeorum.", new Compat("exdeorum", "exdeorum", false)),
-        Map.entry(".mixin.aether.", new Compat("aether", "aether", true)));
+        Map.entry(".mixin.aether.", new Compat("aether", "aether", true)),
+        Map.entry(".mixin.villageroverhaul.", new Compat("villageroverhaul", "villageroverhaul", false)));
 
     private static final Map<String, String> FEATURE_MIXINS = Map.of(
         ".mixin.BrushableBlockEntityMixin", "archaeology",
         ".mixin.TrialSpawnerMixin", "trialSpawners",
         ".mixin.TrialSpawnerDataAccessor", "trialSpawners",
         ".mixin.EnchantedItemTriggerMixin", "enchantingTable",
-        ".mixin.VillagerPricesMixin", "villagerDiscount");
+        ".mixin.VillagerPricesMixin", "villagerDiscount",
+        ".mixin.MerchantMenuAccessor", "villagerDiscount",
+        ".mixin.LootTableFillMixin", "containers",
+        ".mixin.BlockBreakMixin", "containers");
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName)

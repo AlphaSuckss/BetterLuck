@@ -12,7 +12,9 @@ import java.util.stream.Collectors;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class BLConfig
@@ -32,6 +34,7 @@ public final class BLConfig
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LOOT_BLACKLISTED_ITEMS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LOOT_BLACKLISTED_TABLES;
     public static final LootProfile CHESTS;
+    public static final ModConfigSpec.BooleanValue CHESTS_ANY_CONTAINER;
     public static final LootProfile ENTITIES;
     public static final LootProfile FORTUNE;
     public static final LootProfile FISHING;
@@ -140,6 +143,7 @@ public final class BLConfig
     public static final ModConfigSpec.BooleanValue VILLAGERS_ENABLED;
     public static final ModConfigSpec.DoubleValue VILLAGERS_DISCOUNT_PER_LUCK;
     public static final ModConfigSpec.DoubleValue VILLAGERS_DISCOUNT_MAX;
+    public static final ModConfigSpec.BooleanValue VILLAGERS_OTHER_TRADERS;
 
     // ---------------------------------------------------------------- Iron's Spells 'n Spellbooks
     public static final ModConfigSpec.BooleanValue IRONS_ENABLED;
@@ -212,6 +216,9 @@ public final class BLConfig
     public static final ModConfigSpec.DoubleValue AETHER_AMBER_PER_LUCK;
     public static final ModConfigSpec.DoubleValue AETHER_AMBER_MAX;
 
+    // ---------------------------------------------------------------- The Frozen Dominion
+    public static final ModConfigSpec.BooleanValue FROZEN_DOMINION_ENABLED;
+
     // ---------------------------------------------------------------- debug
     public static final ModConfigSpec.BooleanValue DEBUG_LOG;
 
@@ -224,14 +231,22 @@ public final class BLConfig
         public final ModConfigSpec.IntValue saturation;
         @Nullable
         public final ModConfigSpec.BooleanValue bossUnstackables;
+        @Nullable
+        public final ModConfigSpec.BooleanValue anyContainer;
 
         LootProfile(ModConfigSpec.Builder b, String name, String what, boolean on, int per, int roll, double chance, int saturation)
         {
-            this(b, name, what, on, per, roll, chance, saturation, false);
+            this(b, name, what, on, per, roll, chance, saturation, false, false);
         }
 
         LootProfile(ModConfigSpec.Builder b, String name, String what, boolean on, int per, int roll, double chance, int saturation,
                     boolean bossOption)
+        {
+            this(b, name, what, on, per, roll, chance, saturation, bossOption, false);
+        }
+
+        LootProfile(ModConfigSpec.Builder b, String name, String what, boolean on, int per, int roll, double chance, int saturation,
+                    boolean bossOption, boolean containerOption)
         {
             b.comment(what).translation(KEY + name).push(name);
             this.enabled = b.comment("Give extra loot rolls here at all.").translation(KEY + "enabled").define("enabled", on);
@@ -249,6 +264,11 @@ public final class BLConfig
                         "eggs, music discs. Off by default so a boss's one-of-a-kind drop can't be doubled; stackable drops like",
                         "ingots and materials still get extra.")
                     .translation(KEY + "bossUnstackables").define("bossUnstackables", false);
+            this.anyContainer = !containerOption ? null
+                : b.comment("Also count any loot a player gets by opening a container (or breaking a decorated pot), whatever the",
+                        "loot table is called. Covers structure mods that keep their chest loot outside a chests/ folder. Off: only",
+                        "the tables in luck_chests.json count.")
+                    .translation(KEY + "anyContainer").define("anyContainer", true);
             b.pop();
         }
     }
@@ -303,8 +323,9 @@ public final class BLConfig
                 "Example: \"^mvs:.*\" skips every table in the mvs namespace.")
             .translation(KEY + "blacklistedLootTables").defineListAllowEmpty("blacklistedLootTables", List.of(),
                 () -> "^example:.*", BLConfig::isRegex);
-        CHESTS = new LootProfile(b, "chests", "Container loot: chests, barrels, minecarts with chests, Lootr containers.",
-            true, 1, 1, 1.0, 27);
+        CHESTS = new LootProfile(b, "chests", "Container loot: chests, barrels, decorated pots, minecarts with chests, Lootr containers.",
+            true, 1, 1, 1.0, 27, false, true);
+        CHESTS_ANY_CONTAINER = CHESTS.anyContainer;
         ENTITIES = new LootProfile(b, "entities", "Mob drops when a player gets the kill.", true, 2, 1, 0.1, 10, true);
         FORTUNE = new LootProfile(b, "fortune", "Ore drops mined with Fortune.", true, 1, 1, 0.6, 12);
         FISHING = new LootProfile(b, "fishing", "Fishing catches. Vanilla luck already improves fishing, so this is off by default.",
@@ -470,9 +491,10 @@ public final class BLConfig
         b.pop();
 
         b.comment("Villager trades. Luck takes a share off each trade's price while you trade, like a smaller Hero of the Village.",
-            "Bad luck raises prices when negativeLuckPenalties is on. Wandering traders have no per-player prices, so they aren't",
-            "affected.").translation(KEY + "villagers").push("villagers");
+            "Bad luck raises prices when negativeLuckPenalties is on.").translation(KEY + "villagers").push("villagers");
         VILLAGERS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        VILLAGERS_OTHER_TRADERS = b.comment("Also wandering traders and Visiting Villagers' visitors. Their prices go back to normal when you stop trading.")
+            .translation(KEY + "wanderingTraders").define("wanderingTraders", true);
         VILLAGERS_DISCOUNT_PER_LUCK = b.comment("Discount per luck point, as a share of the price (0.02 = 2%).")
             .translation(KEY + "discountPerLuck").defineInRange("discountPerLuck", 0.02, 0.0, 1.0);
         VILLAGERS_DISCOUNT_MAX = b.comment("Most discount (0.2 = 20%).").translation(KEY + "discountMax").defineInRange("discountMax", 0.2, 0.0, 1.0);
@@ -594,6 +616,12 @@ public final class BLConfig
         AETHER_AMBER_MAX = b.comment("Highest chance.").translation(KEY + "amberMax").defineInRange("amberMax", 0.5, 0.0, 1.0);
         b.pop();
 
+        b.comment("The Frozen Dominion compat. Only does anything when it is installed. Extra rolls never add the citadel's keys",
+            "(they open its gates, chambers and Chained Coffers one at a time), and extra rolls on its bosses and other citadel",
+            "mobs never add unstackable items, as with any boss.").translation(KEY + "frozenDominion").push("frozenDominion");
+        FROZEN_DOMINION_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        b.pop();
+
         b.translation(KEY + "debug").push("debug");
         DEBUG_LOG = b.comment("Log every luck calculation at info level. For testing only.").translation(KEY + "logLuckRolls").define("logLuckRolls", false);
         b.pop();
@@ -631,8 +659,18 @@ public final class BLConfig
     private static List<Pattern> cachedTables = List.of();
     private static java.util.Map<ResourceLocation, Boolean> cachedTableResults = new java.util.concurrent.ConcurrentHashMap<>();
 
+    private static final Set<String> FROZEN_DOMINION_KEYS = Set.of("descent_key", "guard_key", "crypt_key", "throne_key", "cell_key",
+        "spare_cell_key", "court_key", "ancestors_signet", "chamber_key", "archive_key", "storm_key", "shaft_key", "shackle_key", "last_key",
+        "seal_core");
+
     public static boolean isBlacklisted(Item item)
     {
+        if (FROZEN_DOMINION_ENABLED.get())
+        {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (id.getNamespace().equals("frozen_dominion") && FROZEN_DOMINION_KEYS.contains(id.getPath()))
+                return true;
+        }
         List<? extends String> src = LOOT_BLACKLISTED_ITEMS.get();
         if (src != cachedItemSource)
         {
@@ -646,6 +684,14 @@ public final class BLConfig
             cachedItemSource = src;
         }
         return cachedItems.contains(item);
+    }
+
+    public static boolean isBoss(EntityType<?> type)
+    {
+        if (type.is(Tags.EntityTypes.BOSSES))
+            return true;
+        // The Frozen Dominion keeps its bosses in its own tag, and its court's keepers carry one-of-a-kind items too.
+        return FROZEN_DOMINION_ENABLED.get() && BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals("frozen_dominion");
     }
 
     public static boolean isTableBlacklisted(ResourceLocation table)

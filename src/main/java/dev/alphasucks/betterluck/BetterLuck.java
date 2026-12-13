@@ -11,6 +11,7 @@ import com.mojang.serialization.MapCodec;
 
 import dev.alphasucks.betterluck.config.BLConfig;
 import dev.alphasucks.betterluck.config.StartupConfig;
+import dev.alphasucks.betterluck.loot.ContainerFillCondition;
 import dev.alphasucks.betterluck.loot.EnchantUpgradeModifier;
 import dev.alphasucks.betterluck.loot.LootTableMatchCondition;
 import dev.alphasucks.betterluck.loot.LuckLootModifier;
@@ -18,6 +19,7 @@ import dev.alphasucks.betterluck.loot.QuestRewardCondition;
 import dev.alphasucks.betterluck.loot.TrialSpawnerRewardCondition;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -51,6 +53,8 @@ public final class BetterLuck
         LOOT_CONDITIONS.register("trial_spawner_reward", () -> TrialSpawnerRewardCondition.TYPE);
     public static final Supplier<LootItemConditionType> QUEST_REWARD =
         LOOT_CONDITIONS.register("quest_reward", () -> QuestRewardCondition.TYPE);
+    public static final Supplier<LootItemConditionType> CONTAINER_FILL =
+        LOOT_CONDITIONS.register("container_fill", () -> ContainerFillCondition.TYPE);
 
     public BetterLuck(IEventBus modBus, ModContainer container)
     {
@@ -58,6 +62,12 @@ public final class BetterLuck
         LOOT_CONDITIONS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, BLConfig.SPEC);
         modBus.addListener(BetterLuck::commonSetup);
+        if (StartupConfig.enabled("villagerDiscount"))
+        {
+            // Lowest priority, so the discount lands after any other mod has set the prices for this screen.
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, TraderLuck::onOpen);
+            NeoForge.EVENT_BUS.addListener(TraderLuck::onClose);
+        }
         if (Boolean.getBoolean("betterluck.audit"))
             NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
                 LOGGER.info("Better Luck: auditing mixins (dev run)");

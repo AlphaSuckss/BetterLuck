@@ -29,11 +29,18 @@ Luck gives extra rolls of the loot table:
 
 The fishing setting also covers Aquaculture's lava and nether fishing, and Tide's bonus catches.
 
-Chest loot covers every table in a `chests/` folder, plus structure mods that keep their chest tables elsewhere:
-Moog's Temples Reimagined, Moog's Mineshafts Reimagined, Moog's Bountiful Structures, Sunken Spires, Luki's Crazy
-Chambers' boss rewards, ShellBound for Airship's barrels, Moog's Voyager Structures, Structory, the King's Tribute bag from
-Kings & Monsters, and most of The Twilight Forest's structure chests and barrels. Tables in a `barrels/` folder count too. Pots and suspicious sand and gravel in those mods are left alone: a pot holds one item, and brushing
-has its own bonus (below).
+Chest loot covers any loot you get by opening a container or breaking a decorated pot, whatever the loot table is
+called: chests, barrels, pots, dispensers, minecarts with chests and Lootr's containers, from vanilla or any mod. That
+takes in structure mods that name their chest tables their own way, such as Luki's Grand Capitals, Jaki's villages,
+Dwarf's Tyranny, Villages & Pillages and Supplementaries' galleon chests and safes. A pot uses the luck of whoever broke
+it. A pot holds one item and a chest can fill up, so whatever doesn't fit drops beside it instead of being lost.
+`anyContainer = false` in `[loot.chests]` turns this off.
+
+Tables in a `chests/` or `barrels/` folder also count however they're rolled, and so do structure mods that roll their
+chest tables in other ways: Moog's Temples Reimagined, Moog's Mineshafts Reimagined, Moog's Bountiful Structures,
+Sunken Spires, Luki's Crazy Chambers' boss rewards, ShellBound for Airship's barrels, Moog's Voyager Structures,
+Structory, the King's Tribute bag from Kings & Monsters, and most of The Twilight Forest's structure chests and barrels.
+Suspicious sand and gravel are left alone: brushing has its own bonus (below).
 
 A beaten trial spawner throws out one reward for each player who fought. Each reward now uses that player's luck,
 in vanilla trial chambers and in any mod's trial spawners (Moog's Mineshafts, Sunken Spires and others). Extra rolls
@@ -41,7 +48,7 @@ never add trial keys or ominous trial keys, so you can't open more vaults than u
 chest luck, like any chest.
 
 Bosses (mobs in the shared `c:bosses` tag: the Wither, L_Ender's Cataclysm's and The Twilight Forest's bosses, and
-other mods' that use the tag) still get extra rolls of stackable drops like ingots, scales and materials, but never a
+other mods' that use the tag, plus The Frozen Dominion's) still get extra rolls of stackable drops like ingots, scales and materials, but never a
 second copy of an unstackable one: a boss weapon, scepter, egg or music disc. `bossUnstackables` in `[loot.entities]`
 turns that back on.
 
@@ -75,8 +82,11 @@ This also works with tables from mods that report enchanting the vanilla way, su
 ## Villager trades
 
 While you trade with a villager, luck takes a share off each trade's price, like a smaller Hero of the Village: 2% per
-luck, up to 20%. It adds on top of Hero of the Village, reputation and items like Artifacts' Villager Hat. Wandering
-traders have no per-player prices, so they aren't affected.
+luck, up to 20%. It adds on top of Hero of the Village, reputation and items like Artifacts' Villager Hat.
+
+Wandering traders and Visiting Villagers' visitors get the same discount while you trade with them, and their prices go
+back to normal when you stop. `wanderingTraders = false` in `[villagers]` leaves them alone. Villager Overhaul sets
+villager prices again while you trade; Better Luck keeps the discount on top of what it sets.
 
 ## Archaeology
 
@@ -241,6 +251,10 @@ Luck from any accessory you wear, from any mod, already counts everywhere in Bet
   Superstitious Hat add Fortune and Looting, which the game applies as usual.
 - **Ars Nouveau:** spell kills count as your kills, and the loot it adds to dungeon chests grows with their extra rolls.
 - **Vanilla Backport:** its Abandoned Camp chests and barrels get chest luck.
+- **The Frozen Dominion:** its bosses count as bosses, and extra rolls never add its keys or the Seal Core, so you
+  can't skip ahead in the citadel. Turn it off with `[frozenDominion]` `enabled`.
+- **Villager Overhaul**, **Visiting Villagers** and **Trading Post:** the villager discount works with all three (see
+  Villager trades above).
 - **Tide**, **Aquaculture** and **Fishing Real:** luck already counts for their catches; see the fishing setting above.
 
 ## Bad luck
@@ -272,16 +286,16 @@ structure mod's extra chest loot, add its namespace to `blacklistedLootTables` (
 `debug.logLuckRolls` logs every luck calculation, for testing.
 
 If you need Better Luck to not touch a mod or game feature at all, for example because another mod's update clashes
-with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells, Relics, Tensura, Ice and Fire, Ex Deorum and The Aether
-included) and for
-the archaeology, trial spawner, enchanting table and villager discount hooks. It's read once at startup, so restart the game after changing it.
+with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells, Relics, Tensura, Ice and Fire, Ex Deorum, The Aether
+and Villager Overhaul included) and for the archaeology, trial spawner, enchanting table, villager discount and
+container loot hooks. It's read once at startup, so restart the game after changing it.
 
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.168 or newer.
 - Optional: Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms:
   Villager Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, Ice and Fire, Ex Deorum, The Aether,
-  Curios, Accessories. None of them are needed.
+  Curios, Accessories, The Frozen Dominion, Villager Overhaul. None of them are needed.
 - Don't install it alongside Useful Luck. Better Luck already does everything Useful Luck does.
 
 ## Credits and license
@@ -291,7 +305,7 @@ the archaeology, trial spawner, enchanting table and villager discount hooks. It
   (notice in [LICENSE-keyline-icons.txt](src/main/resources/LICENSE-keyline-icons.txt)), recoloured with a green gradient.
 - Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms: Villager
   Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, ManasCore, Ice and Fire, Ex Deorum, The Aether, Curios,
-  Accessories and the other mods named here belong to their
+  Accessories, The Frozen Dominion, Villager Overhaul and the other mods named here belong to their
   authors. Better Luck includes no code from them; it only hooks into them when they're installed.
 - Better Luck is MIT licensed. See [LICENCE](LICENCE).
 

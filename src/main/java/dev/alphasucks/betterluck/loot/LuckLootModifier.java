@@ -21,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,7 +30,6 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
@@ -97,6 +97,13 @@ public class LuckLootModifier extends LootModifier
         boolean spawner = this.profile == BLConfig.SPAWNERS;
         double luck = (spawner ? LuckMath.of(SpawnerRewards.current(context.getLevel()))
             : LuckMath.lootLuck(context, this.profile == BLConfig.FISHING)) - BLConfig.LOOT_LUCK_OFFSET.get();
+        // A pot's loot is rolled with no player in it: use the luck of the player breaking the pot.
+        if (this.profile == BLConfig.CHESTS && LuckMath.playerFrom(context) == null)
+        {
+            Player filler = ContainerFills.player(context.getLevel(), tableId);
+            if (filler != null)
+                luck = Math.max(luck, LuckMath.of(filler) - BLConfig.LOOT_LUCK_OFFSET.get());
+        }
         if (luck <= 0 || BLConfig.isTableBlacklisted(tableId))
             return generatedLoot;
 
@@ -135,7 +142,7 @@ public class LuckLootModifier extends LootModifier
 
         // A boss's one-of-a-kind drops (weapons, trophies...) are never doubled unless the config allows it.
         boolean bossKill = this.profile == BLConfig.ENTITIES && !BLConfig.ENTITIES.bossUnstackables.get()
-            && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Entity entity && entity.getType().is(Tags.EntityTypes.BOSSES);
+            && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Entity entity && BLConfig.isBoss(entity.getType());
 
         // As in Useful Luck: each extra roll rolls the table once and keeps up to `extra` of what came out, so one
         // luck point adds a single item and high luck adds close to whole extra rolls.
@@ -158,6 +165,18 @@ public class LuckLootModifier extends LootModifier
 
         if (saturation > 0 && result.size() > saturation)
             thin(result, saturation, random);
+
+        // Extras that won't fit in the container being filled drop beside it rather than being lost.
+        int room = this.profile == BLConfig.CHESTS ? ContainerFills.roomForExtras(context.getLevel(), tableId, generatedLoot.size()) : -1;
+        if (room >= 0)
+        {
+            ObjectArrayList<ItemStack> extras = splitOversized(result);
+            if (extras.size() > room)
+            {
+                ContainerFills.spill(context.getLevel(), new ArrayList<>(extras.subList(room, extras.size())));
+                result = new ObjectArrayList<>(extras.subList(0, room));
+            }
+        }
 
         // Merge the normal loot in after thinning so it is never thinned out.
         mergeLoot(result, generatedLoot);
