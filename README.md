@@ -136,12 +136,15 @@ the other way, down to half as likely.
 |---|---|---|---|
 | Roulette (red or black) | winning pockets | 48.6% | 65.4% |
 | Duck derby | your duck | 25% | 40% |
-| Slot machine, fortune wheel, plinko | winning outcomes | their own odds | winning outcomes twice as likely |
+| Slot machine | winning spins | 27.3% | 42.9% |
+| Fortune wheel | winning segments | 43.8% | 60.9% |
+| Plinko | winning pockets | 28.9% | 44.8% |
 | Blackjack (hit below 17) | cards that help you | win 42% | win 68% |
 | Baccarat (betting on the player hand) | cards that help your bet | win 44% | win 66% |
 | Poker (Casino Hold'em, always calling) | cards that help you | win 54% | win 76% |
 
-In the card games, a card "helps you" if it's better for you than an average card from the shoe would be, judged by
+For the slot machine, fortune wheel and plinko, a win is a result that pays more than the bet, and these are their
+natural odds; if the server sets a win chance, the lean starts from that instead. In the card games, a card "helps you" if it's better for you than an average card from the shoe would be, judged by
 MineVegas's own card scoring. The server's own bias setting still works on top.
 
 If the server never set a machine's odds, MineVegas plays it at plain random. Better Luck then leans the game's
