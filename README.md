@@ -128,38 +128,52 @@ before any player is there, so there's no luck to read.
 
 ## MineVegas Casino
 
-All eight games are covered:
+All eight games are covered. Luck leans each game toward you: outcomes that are good for you become more likely than
+the rest. Each point of luck adds 10%, so at luck 10 they're twice as likely (the most, by default). Bad luck leans
+the other way, down to half as likely.
 
-- **Roulette, slot machine, fortune wheel, plinko and duck derby:** luck raises your win chance, by +1 percentage point
-  per luck, up to +10.
-- **Blackjack, baccarat and poker:** these are card games, so instead luck makes the deal favour you, using
-  MineVegas's own "bias" setting: +4 per luck, up to +30. In baccarat it favours the hand you bet on.
+| Game | What's leaned | Normal | At luck 10 |
+|---|---|---|---|
+| Roulette (red or black) | winning pockets | 48.6% | 65.4% |
+| Duck derby | your duck | 25% | 40% |
+| Slot machine, fortune wheel, plinko | winning outcomes | their own odds | winning outcomes twice as likely |
+| Blackjack (hit below 17) | cards that help you | win 42% | win 68% |
+| Baccarat (betting on the player hand) | cards that help your bet | win 44% | win 66% |
+| Poker (Casino Hold'em, always calling) | cards that help you | win 54% | win 76% |
 
-Each game can be turned off on its own. Works with MineVegas 1.0 and 1.1.
+In the card games, a card "helps you" if it's better for you than an average card from the shoe would be, judged by
+MineVegas's own card scoring. The server's own bias setting still works on top.
 
-Luck counts in group rounds too. Each player gets the same bias they would have alone, and a card or result can be
-drawn twice, keeping the one that's better for the players:
+If the server never set a machine's odds, MineVegas plays it at plain random. Better Luck then leans the game's
+natural odds. You can turn this off with `applyToUnsetOdds`, so luck only counts where odds are set.
 
-- **Blackjack and poker:** a card dealt to your hand uses your luck. The dealer's cards and poker's shared board use
-  everyone's luck.
-- **Baccarat:** there's one shared hand, so each card weighs everyone's luck toward the bet they made.
-- **Group roulette and group duck races:** one result for everyone, so each player's luck pulls toward the colour or
-  duck they backed. Players backing different outcomes pull against each other. These follow `applyToUnsetOdds`,
-  since MineVegas only runs them at natural odds.
+Luck counts in group rounds too, with the same lean for each player:
 
-`groupRounds = false` keeps group rounds as MineVegas deals them.
+- **Blackjack and poker:** a card dealt to your hand leans by your luck. The dealer's cards and poker's shared board
+  lean by everyone's.
+- **Baccarat:** there's one shared hand, so each card leans toward the bet each player made.
+- **Group roulette and group duck races:** one result for everyone, so each pocket or duck leans by the luck of the
+  players who backed it. Players backing different outcomes pull against each other. These follow
+  `applyToUnsetOdds`, since MineVegas only runs them at natural odds.
+
+`groupRounds = false` keeps group rounds as MineVegas deals them. Each game can be turned off on its own. The card
+games need MineVegas 1.1; the other games work with 1.0 too.
 
 ## Everflame Core
 
 Everflame Core adds Texas Hold'em to MineVegas's poker tables. Players play against each other there, not the house,
-so only luck above the lowest luck at the table counts. For that luck, your two hole cards may be dealt twice and you
-keep the stronger pair: 3% per luck point above the table, up to 30%. The cards you didn't keep go back into the deck,
-and the flop, turn and river stay random. If everyone at the table has the same luck, nothing changes.
-`[holdem]` `enabled` turns it off.
+so only your luck above the lowest luck among the players in the hand counts. That luck leans the deal: stronger
+starting pairs are more likely (the best ones up to twice as likely as the worst), and each flop, turn and river card
+that would put you ahead of everyone else is up to twice as likely. Each point of luck above the table adds 10%, so
+the most is reached at 10 above. Nobody can see it happen: it's just which cards come out of the deck.
 
-If the server never set a machine's odds, MineVegas plays it at plain random. Better Luck then starts from the
-game's natural odds and adds your luck to them. You can turn this off with `applyToUnsetOdds`, so luck only counts
-where odds are set.
+| Players in the hand | Fair share | You at 5 above the rest | You at 10 or more above |
+|---|---|---|---|
+| 2 | 50% | 61% | 70% |
+| 6 | 16.7% | 26% | 33% |
+
+These are how often you'd have the best hand at the showdown. If everyone has the same luck, nothing changes.
+`[holdem]` `enabled` turns it off.
 
 ## Cobblemon
 

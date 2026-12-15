@@ -14,12 +14,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
-import dev.alphasucks.betterluck.compat.minevegas.GroupLuck;
+import dev.alphasucks.betterluck.compat.minevegas.CasinoLuck;
+import dev.alphasucks.betterluck.compat.minevegas.TableLuck;
 import dev.alphasucks.betterluck.config.BLConfig;
 import fr.minevegas.casino.DerbyLobby;
 import net.minecraft.server.level.ServerLevel;
 
-// Group roulette spins one pocket for everyone. Each player's luck pulls toward the colour they bet on.
+// Group roulette spins one pocket for everyone. Each pocket is leaned by the luck of every player
+// whose colour it pays.
 @Pseudo
 @Mixin(targets = "fr.minevegas.casino.RouletteGroup")
 public abstract class RouletteGroupMixin
@@ -32,19 +34,19 @@ public abstract class RouletteGroupMixin
         require = 0)
     private int betterluck$luckyPocket(int pocket, @Local(argsOnly = true) ServerLevel server)
     {
-        if (!GroupLuck.on(BLConfig.CASINO_ROULETTE) || !BLConfig.CASINO_UNSET_ODDS.get())
+        if (!TableLuck.groupOn(BLConfig.CASINO_ROULETTE) || !BLConfig.CASINO_UNSET_ODDS.get())
             return pocket;
-        List<Double> favour = new ArrayList<>();
+        List<Double> lean = new ArrayList<>();
         List<Integer> lanes = new ArrayList<>();
         for (Map.Entry<UUID, ?> entry : entries.entrySet())
         {
-            if (!(GroupLuck.component(entry.getValue(), "member") instanceof DerbyLobby.Member member))
+            if (!(TableLuck.component(entry.getValue(), "member") instanceof DerbyLobby.Member member))
                 continue;
-            favour.add(GroupLuck.favour(server.getServer().getPlayerList().getPlayer(entry.getKey())));
+            lean.add(CasinoLuck.lean(server.getServer().getPlayerList().getPlayer(entry.getKey())));
             lanes.add(member.lane());
         }
-        return GroupLuck.pickResult(pocket, () -> server.getRandom().nextInt(37),
-            favour.stream().mapToDouble(Double::doubleValue).toArray(), lanes.stream().mapToInt(Integer::intValue).toArray(),
+        return TableLuck.pickShared(pocket, 37,
+            lean.stream().mapToDouble(Double::doubleValue).toArray(), lanes.stream().mapToInt(Integer::intValue).toArray(),
             RouletteGroupMixin::betterluck$colour, server.getRandom(), "roulette");
     }
 

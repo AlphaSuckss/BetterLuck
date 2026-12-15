@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import dev.alphasucks.betterluck.compat.everflame.HoldemLuck;
 import dev.alphasucks.everflamecore.casino.holdem.HoldemGame;
 
-// After Everflame Core's Texas Hold'em deals the hole cards, give luckier players their second deal.
+// Leans Everflame Core's Texas Hold'em deal: the hole cards once they're dealt, each board card before it's dealt.
 @Pseudo
 @Mixin(targets = "dev.alphasucks.everflamecore.casino.holdem.HoldemGame")
 public abstract class HoldemDealMixin
@@ -25,8 +25,14 @@ public abstract class HoldemDealMixin
     private int deckPos;
 
     @Inject(method = "startHand(Ljava/util/Random;II)V", at = @At("TAIL"), require = 0)
-    private void betterluck$secondDeal(Random random, int smallBlind, int bigBlind, CallbackInfo ci)
+    private void betterluck$leanHoleCards(Random random, int smallBlind, int bigBlind, CallbackInfo ci)
     {
         HoldemLuck.afterDeal((HoldemGame) (Object) this, deck, deckPos, random);
+    }
+
+    @Inject(method = "deal(ILdev/alphasucks/everflamecore/casino/holdem/HoldemGame$Phase;Ljava/lang/String;)V", at = @At("HEAD"), require = 0)
+    private void betterluck$leanBoard(int count, HoldemGame.Phase next, String label, CallbackInfo ci)
+    {
+        HoldemLuck.beforeBoard((HoldemGame) (Object) this, deck, deckPos, count);
     }
 }

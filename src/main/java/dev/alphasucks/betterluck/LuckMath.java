@@ -44,6 +44,18 @@ public final class LuckMath
         return 0;
     }
 
+    // A multiplier for how much more likely good outcomes are: 1 + luck * perLuck, up to max. Bad luck gives the inverse,
+    // so at the same distance below zero good outcomes are that many times less likely.
+    public static double lean(double luck, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max)
+    {
+        double most = Math.max(0, max.get() - 1);
+        if (luck > 0)
+            return 1 + Math.min(most, luck * perLuck.get());
+        if (luck < 0 && BLConfig.NEGATIVE_LUCK_PENALTIES.get())
+            return 1 / (1 + Math.min(most, -luck * perLuck.get()));
+        return 1;
+    }
+
     public static boolean luckyHit(boolean hit, @Nullable Player player, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max,
         net.minecraft.util.RandomSource random, String what)
     {

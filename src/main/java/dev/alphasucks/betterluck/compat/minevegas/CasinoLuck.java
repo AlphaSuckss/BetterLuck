@@ -56,18 +56,31 @@ public final class CasinoLuck
 
     private CasinoLuck() {}
 
-    private static boolean on(ModConfigSpec.BooleanValue game)
+    static boolean on(ModConfigSpec.BooleanValue game)
     {
         return LuckMath.ready() && BLConfig.CASINO_ENABLED.get() && game.get();
+    }
+
+    // How far a player's luck leans a game: good outcomes are this many times as likely as they would be otherwise.
+    public static double lean(@Nullable ServerPlayer player)
+    {
+        return player == null ? 1 : LuckMath.lean(LuckMath.of(player), BLConfig.CASINO_LEAN_PER_LUCK, BLConfig.CASINO_LEAN_MAX);
+    }
+
+    // A win chance with the lean applied: each winning outcome counts lean times, so a chance p becomes
+    // lean * p / (lean * p + 1 - p). 48.6% red at roulette becomes 65.4% at a lean of 2.
+    public static double leanChance(double percent, double lean)
+    {
+        double p = percent / 100;
+        return 100 * lean * p / (lean * p + 1 - p);
     }
 
     public static int adjustChance(Game game, int chance, @Nullable ServerPlayer player)
     {
         if (player == null || !on(game.toggle.get()))
             return chance;
-        double luck = LuckMath.of(player);
-        double bonus = LuckMath.signed(luck, BLConfig.CASINO_WIN_PER_LUCK, BLConfig.CASINO_WIN_MAX);
-        if (bonus == 0)
+        double lean = lean(player);
+        if (lean == 1)
             return chance;
         double base;
         if (chance >= 0)
@@ -81,26 +94,13 @@ public final class CasinoLuck
         }
         else
             return chance;
-        double target = Mth.clamp(base + bonus, 0, 100);
-        // MineVegas takes whole percents; round randomly so e.g. 48.6 averages out to 48.6 rather than 49.
+        double target = Mth.clamp(leanChance(base, lean), 0, 100);
+        // MineVegas takes whole percents; round randomly so e.g. 65.4 averages out to 65.4 rather than 65.
         int whole = (int) Math.floor(target);
         if (whole < 100 && player.getRandom().nextDouble() < target - whole)
             whole++;
-        LuckMath.debug("casino {} for {} (luck {}): chance {} -> {}", game, player.getScoreboardName(), luck, chance, whole);
+        LuckMath.debug("casino {} for {} (lean {}): chance {} -> {}", game, player.getScoreboardName(), lean, chance, whole);
         return whole;
-    }
-
-    public static int adjustBias(CardGame game, int bias, @Nullable ServerPlayer player)
-    {
-        if (player == null || !on(game.toggle.get()))
-            return bias;
-        double luck = LuckMath.of(player);
-        double bonus = LuckMath.signed(luck, BLConfig.CASINO_CARD_BIAS_PER_LUCK, BLConfig.CASINO_CARD_BIAS_MAX);
-        if (bonus == 0)
-            return bias;
-        int result = Mth.clamp((int) Math.round(bias + bonus), -100, 100);
-        LuckMath.debug("casino {} for {} (luck {}): bias {} -> {}", game, player.getScoreboardName(), luck, bias, result);
-        return result;
     }
 
     private static volatile Method baccaratCheck;

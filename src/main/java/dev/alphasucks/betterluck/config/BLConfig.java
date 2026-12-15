@@ -91,15 +91,13 @@ public final class BLConfig
     public static final ModConfigSpec.BooleanValue CASINO_BLACKJACK;
     public static final ModConfigSpec.BooleanValue CASINO_BACCARAT;
     public static final ModConfigSpec.BooleanValue CASINO_POKER;
-    public static final ModConfigSpec.DoubleValue CASINO_WIN_PER_LUCK;
-    public static final ModConfigSpec.DoubleValue CASINO_WIN_MAX;
+    public static final ModConfigSpec.DoubleValue CASINO_LEAN_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue CASINO_LEAN_MAX;
     public static final ModConfigSpec.BooleanValue CASINO_UNSET_ODDS;
-    public static final ModConfigSpec.DoubleValue CASINO_CARD_BIAS_PER_LUCK;
-    public static final ModConfigSpec.DoubleValue CASINO_CARD_BIAS_MAX;
     public static final ModConfigSpec.BooleanValue CASINO_GROUP_ROUNDS;
     public static final ModConfigSpec.BooleanValue HOLDEM_ENABLED;
-    public static final ModConfigSpec.DoubleValue HOLDEM_CHANCE_PER_LUCK;
-    public static final ModConfigSpec.DoubleValue HOLDEM_CHANCE_MAX;
+    public static final ModConfigSpec.DoubleValue HOLDEM_LEAN_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue HOLDEM_LEAN_MAX;
 
     // ---------------------------------------------------------------- enchanting table
     public static final ModConfigSpec.BooleanValue ENCHANTING_ENABLED;
@@ -404,8 +402,11 @@ public final class BLConfig
         b.pop();
 
         b.comment("MineVegas Casino compat. Only does anything when MineVegas Casino is installed.",
+            "Luck leans each game toward the player: outcomes that are good for them become more likely than outcomes that",
+            "aren't. A win, a winning pocket or duck, or a card that helps their hand more than an average card would.",
             "In a solo game the player who starts it is the one whose luck counts. In a group round everyone's luck counts:",
-            "see groupRounds.").translation(KEY + "minevegas").push("minevegas");
+            "see groupRounds. Card games need MineVegas 1.1; the other games work with 1.0 too.")
+            .translation(KEY + "minevegas").push("minevegas");
         CASINO_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
         CASINO_ROULETTE = b.translation(KEY + "roulette").define("roulette", true);
         CASINO_SLOTS = b.translation(KEY + "slotMachine").define("slotMachine", true);
@@ -415,34 +416,33 @@ public final class BLConfig
         CASINO_BLACKJACK = b.translation(KEY + "blackjack").define("blackjack", true);
         CASINO_BACCARAT = b.translation(KEY + "baccarat").define("baccarat", true);
         CASINO_POKER = b.translation(KEY + "poker").define("poker", true);
-        CASINO_WIN_PER_LUCK = b.comment("Roulette, slots, wheel, plinko and duck derby: win chance added per luck point, in percentage points.")
-            .translation(KEY + "winChancePerLuck").defineInRange("winChancePerLuck", 1.0, 0.0, 100.0);
-        CASINO_WIN_MAX = b.comment("Most win chance luck can add (or take away with bad luck), in percentage points.")
-            .translation(KEY + "winChanceMax").defineInRange("winChanceMax", 10.0, 0.0, 100.0);
+        CASINO_LEAN_PER_LUCK = b.comment("How much each luck point leans the game. 0.1 means each point makes good outcomes 10% more likely",
+                "compared with the rest, so at luck 10 they're twice as likely.")
+            .translation(KEY + "leanPerLuck").defineInRange("leanPerLuck", 0.1, 0.0, 10.0);
+        CASINO_LEAN_MAX = b.comment("The most lean: 2.0 means good outcomes are at most twice as likely. Bad luck leans the other way,",
+                "down to half as likely at 2.0.")
+            .translation(KEY + "leanMax").defineInRange("leanMax", 2.0, 1.0, 10.0);
         CASINO_UNSET_ODDS = b.comment("Machines with no win chance set by the server play pure random. If true, luck still applies there:",
-                "the game then uses its natural odds plus the luck bonus. If false, luck only works where odds are set.")
+                "the game's natural odds get the lean. If false, luck only works where odds are set. Group roulette and group",
+                "duck races always play at natural odds, so they follow this too.")
             .translation(KEY + "applyToUnsetOdds").define("applyToUnsetOdds", true);
-        CASINO_CARD_BIAS_PER_LUCK = b.comment("Blackjack, baccarat and poker: how much the deal favours the player per luck point",
-                "(MineVegas's own bias scale, -100 to 100). Group rounds use the same numbers for each player.")
-            .translation(KEY + "cardBiasPerLuck").defineInRange("cardBiasPerLuck", 4.0, 0.0, 100.0);
-        CASINO_CARD_BIAS_MAX = b.comment("Most bias luck can add or take away.").translation(KEY + "cardBiasMax").defineInRange("cardBiasMax", 30.0, 0.0, 100.0);
         CASINO_GROUP_ROUNDS = b.comment("Luck also counts in group rounds (blackjack, baccarat and poker at a shared table, group roulette and",
-                "group duck races). Each player's luck gives the same bias as cardBiasPerLuck/cardBiasMax: a card or result may be",
-                "drawn twice, keeping the one better for the players. A card dealt to one player's hand uses only their luck; a",
-                "shared card or result weighs everyone's luck, so players backing different outcomes pull against each other.",
-                "Group roulette and group races follow applyToUnsetOdds, since they always play at natural odds.")
+                "group duck races), with the same lean for each player. A card dealt to one player's hand leans by their luck; a",
+                "shared card or result leans by everyone's, so players backing different outcomes pull against each other.")
             .translation(KEY + "groupRounds").define("groupRounds", true);
         b.pop();
 
         b.comment("Texas Hold'em from Everflame Core (played on MineVegas poker tables). Only does anything when Everflame Core is",
-                "installed. Players play against each other, so only luck above the lowest luck at the table counts: for that luck,",
-                "a player's two hole cards may be dealt twice, keeping the stronger pair. The flop, turn and river stay random.")
+                "installed. Players play against each other, so only luck above the lowest luck among the players in the hand",
+                "counts. It leans the deal: stronger starting pairs are more likely, and each flop, turn and river card that would",
+                "put the player ahead of everyone else is more likely.")
             .translation(KEY + "holdem").push("holdem");
         HOLDEM_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
-        HOLDEM_CHANCE_PER_LUCK = b.comment("Chance of a second deal per luck point above the lowest at the table (0.03 = 3%).")
-            .translation(KEY + "secondDealPerLuck").defineInRange("secondDealPerLuck", 0.03, 0.0, 1.0);
-        HOLDEM_CHANCE_MAX = b.comment("Highest chance of a second deal (0.3 = 30%).")
-            .translation(KEY + "secondDealMax").defineInRange("secondDealMax", 0.3, 0.0, 1.0);
+        HOLDEM_LEAN_PER_LUCK = b.comment("Lean per luck point above the lowest in the hand. 0.1 means twice as likely at 10 above.")
+            .translation(KEY + "leanPerLuck").defineInRange("leanPerLuck", 0.1, 0.0, 10.0);
+        HOLDEM_LEAN_MAX = b.comment("The most lean: 2.0 means the best starting pairs and the cards that put you ahead are at most",
+                "twice as likely.")
+            .translation(KEY + "leanMax").defineInRange("leanMax", 2.0, 1.0, 10.0);
         b.pop();
 
         b.comment("Enchanting table: luck may raise one enchantment on the item you just enchanted by a level.").translation(KEY + "enchanting").push("enchanting");
