@@ -6,7 +6,7 @@ A NeoForge 1.21.1 mod that makes the **Luck** attribute actually do something. B
 [Useful Luck](https://www.curseforge.com/minecraft/mc-mods/useful-luck) by azukaar (MIT). It keeps Useful Luck's
 extra loot rolls and adds luck support for **Overgeared**, **Locks Reforged**, **MineVegas Casino**, **Cobblemon**,
 **Farmer's Delight**, **Bountiful**, **Kingdoms: Villager Retaliation**, **Iron's Spells 'n Spellbooks**, **Relics**,
-**Tensura: Reincarnated**, **Ice and Fire**, **Ex Deorum**, **The Aether**, **Curios** and **Accessories**. Luck also helps at the enchanting table, in archaeology, with trial spawners and with
+**Tensura: Reincarnated**, **Ice and Fire**, **Ex Deorum**, **The Aether**, **Everflame Core**, **Curios** and **Accessories**. Luck also helps at the enchanting table, in archaeology, with trial spawners and with
 villager prices, and it can show your luck on screen.
 
 Anything that changes your luck counts: Luck and Bad Luck potions, gear and other mods.
@@ -135,8 +135,27 @@ All eight games are covered:
 - **Blackjack, baccarat and poker:** these are card games, so instead luck makes the deal favour you, using
   MineVegas's own "bias" setting: +4 per luck, up to +30. In baccarat it favours the hand you bet on.
 
-Each game can be turned off on its own. Luck counts when you play solo. A group round gives everyone at the table
-the same result, so it stays as MineVegas deals it. Works with MineVegas 1.0 and 1.1.
+Each game can be turned off on its own. Works with MineVegas 1.0 and 1.1.
+
+Luck counts in group rounds too. Each player gets the same bias they would have alone, and a card or result can be
+drawn twice, keeping the one that's better for the players:
+
+- **Blackjack and poker:** a card dealt to your hand uses your luck. The dealer's cards and poker's shared board use
+  everyone's luck.
+- **Baccarat:** there's one shared hand, so each card weighs everyone's luck toward the bet they made.
+- **Group roulette and group duck races:** one result for everyone, so each player's luck pulls toward the colour or
+  duck they backed. Players backing different outcomes pull against each other. These follow `applyToUnsetOdds`,
+  since MineVegas only runs them at natural odds.
+
+`groupRounds = false` keeps group rounds as MineVegas deals them.
+
+## Everflame Core
+
+Everflame Core adds Texas Hold'em to MineVegas's poker tables. Players play against each other there, not the house,
+so only luck above the lowest luck at the table counts. For that luck, your two hole cards may be dealt twice and you
+keep the stronger pair: 3% per luck point above the table, up to 30%. The cards you didn't keep go back into the deck,
+and the flop, turn and river stay random. If everyone at the table has the same luck, nothing changes.
+`[holdem]` `enabled` turns it off.
 
 If the server never set a machine's odds, MineVegas plays it at plain random. Better Luck then starts from the
 game's natural odds and adds your luck to them. You can turn this off with `applyToUnsetOdds`, so luck only counts
@@ -286,8 +305,8 @@ structure mod's extra chest loot, add its namespace to `blacklistedLootTables` (
 `debug.logLuckRolls` logs every luck calculation, for testing.
 
 If you need Better Luck to not touch a mod or game feature at all, for example because another mod's update clashes
-with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells, Relics, Tensura, Ice and Fire, Ex Deorum, The Aether
-and Villager Overhaul included) and for the archaeology, trial spawner, enchanting table, villager discount and
+with it, turn it off in `config/betterluck-startup.toml`. It has a switch for each compat (Lootr, Villager Retaliation, Iron's Spells, Relics, Tensura, Ice and Fire, Ex Deorum, The Aether,
+Villager Overhaul and Everflame Core included) and for the archaeology, trial spawner, enchanting table, villager discount and
 container loot hooks. It's read once at startup, so restart the game after changing it.
 
 ## Requirements
@@ -295,7 +314,7 @@ container loot hooks. It's read once at startup, so restart the game after chang
 - Minecraft 1.21.1, NeoForge 21.1.168 or newer.
 - Optional: Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms:
   Villager Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, Ice and Fire, Ex Deorum, The Aether,
-  Curios, Accessories, The Frozen Dominion, Villager Overhaul. None of them are needed.
+  Curios, Accessories, The Frozen Dominion, Villager Overhaul, Everflame Core. None of them are needed.
 - Don't install it alongside Useful Luck. Better Luck already does everything Useful Luck does.
 
 ## Credits and license
@@ -305,7 +324,7 @@ container loot hooks. It's read once at startup, so restart the game after chang
   (notice in [LICENSE-keyline-icons.txt](src/main/resources/LICENSE-keyline-icons.txt)), recoloured with a green gradient.
 - Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms: Villager
   Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, ManasCore, Ice and Fire, Ex Deorum, The Aether, Curios,
-  Accessories, The Frozen Dominion, Villager Overhaul and the other mods named here belong to their
+  Accessories, The Frozen Dominion, Villager Overhaul, Everflame Core and the other mods named here belong to their
   authors. Better Luck includes no code from them; it only hooks into them when they're installed.
 - Better Luck is MIT licensed. See [LICENCE](LICENCE).
 

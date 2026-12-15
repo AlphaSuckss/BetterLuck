@@ -33,6 +33,7 @@ public final class StartupConfig
         new Entry("compat", "exdeorum", "Ex Deorum compat (sieving, hammering and crooking by hand)."),
         new Entry("compat", "aether", "The Aether compat (Holystone ambrosium, Candy Cane Sword, Pig Slayer, Sheepuff wool, golden amber)."),
         new Entry("compat", "villageroverhaul", "Villager Overhaul compat (keeps the villager discount when it sets prices)."),
+        new Entry("compat", "everflamecore", "Everflame Core compat (luck in its Texas Hold'em)."),
         new Entry("features", "archaeology", "The archaeology bonus find (hooks into brushing)."),
         new Entry("features", "trialSpawners", "Luck for trial spawner rewards (hooks into trial spawners)."),
         new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."),

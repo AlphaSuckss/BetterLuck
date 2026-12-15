@@ -96,6 +96,10 @@ public final class BLConfig
     public static final ModConfigSpec.BooleanValue CASINO_UNSET_ODDS;
     public static final ModConfigSpec.DoubleValue CASINO_CARD_BIAS_PER_LUCK;
     public static final ModConfigSpec.DoubleValue CASINO_CARD_BIAS_MAX;
+    public static final ModConfigSpec.BooleanValue CASINO_GROUP_ROUNDS;
+    public static final ModConfigSpec.BooleanValue HOLDEM_ENABLED;
+    public static final ModConfigSpec.DoubleValue HOLDEM_CHANCE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue HOLDEM_CHANCE_MAX;
 
     // ---------------------------------------------------------------- enchanting table
     public static final ModConfigSpec.BooleanValue ENCHANTING_ENABLED;
@@ -400,7 +404,8 @@ public final class BLConfig
         b.pop();
 
         b.comment("MineVegas Casino compat. Only does anything when MineVegas Casino is installed.",
-            "The player who starts a game is the one whose luck counts.").translation(KEY + "minevegas").push("minevegas");
+            "In a solo game the player who starts it is the one whose luck counts. In a group round everyone's luck counts:",
+            "see groupRounds.").translation(KEY + "minevegas").push("minevegas");
         CASINO_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
         CASINO_ROULETTE = b.translation(KEY + "roulette").define("roulette", true);
         CASINO_SLOTS = b.translation(KEY + "slotMachine").define("slotMachine", true);
@@ -418,9 +423,26 @@ public final class BLConfig
                 "the game then uses its natural odds plus the luck bonus. If false, luck only works where odds are set.")
             .translation(KEY + "applyToUnsetOdds").define("applyToUnsetOdds", true);
         CASINO_CARD_BIAS_PER_LUCK = b.comment("Blackjack, baccarat and poker: how much the deal favours the player per luck point",
-                "(MineVegas's own bias scale, -100 to 100). Only solo rounds; a group round shares one deal.")
+                "(MineVegas's own bias scale, -100 to 100). Group rounds use the same numbers for each player.")
             .translation(KEY + "cardBiasPerLuck").defineInRange("cardBiasPerLuck", 4.0, 0.0, 100.0);
         CASINO_CARD_BIAS_MAX = b.comment("Most bias luck can add or take away.").translation(KEY + "cardBiasMax").defineInRange("cardBiasMax", 30.0, 0.0, 100.0);
+        CASINO_GROUP_ROUNDS = b.comment("Luck also counts in group rounds (blackjack, baccarat and poker at a shared table, group roulette and",
+                "group duck races). Each player's luck gives the same bias as cardBiasPerLuck/cardBiasMax: a card or result may be",
+                "drawn twice, keeping the one better for the players. A card dealt to one player's hand uses only their luck; a",
+                "shared card or result weighs everyone's luck, so players backing different outcomes pull against each other.",
+                "Group roulette and group races follow applyToUnsetOdds, since they always play at natural odds.")
+            .translation(KEY + "groupRounds").define("groupRounds", true);
+        b.pop();
+
+        b.comment("Texas Hold'em from Everflame Core (played on MineVegas poker tables). Only does anything when Everflame Core is",
+                "installed. Players play against each other, so only luck above the lowest luck at the table counts: for that luck,",
+                "a player's two hole cards may be dealt twice, keeping the stronger pair. The flop, turn and river stay random.")
+            .translation(KEY + "holdem").push("holdem");
+        HOLDEM_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        HOLDEM_CHANCE_PER_LUCK = b.comment("Chance of a second deal per luck point above the lowest at the table (0.03 = 3%).")
+            .translation(KEY + "secondDealPerLuck").defineInRange("secondDealPerLuck", 0.03, 0.0, 1.0);
+        HOLDEM_CHANCE_MAX = b.comment("Highest chance of a second deal (0.3 = 30%).")
+            .translation(KEY + "secondDealMax").defineInRange("secondDealMax", 0.3, 0.0, 1.0);
         b.pop();
 
         b.comment("Enchanting table: luck may raise one enchantment on the item you just enchanted by a level.").translation(KEY + "enchanting").push("enchanting");
