@@ -337,8 +337,9 @@ container loot hooks. It's read once at startup, so restart the game after chang
 ## Credits and license
 
 - Based on Useful Luck by azukaar, MIT License.
-- The clover icon is `clover-fill` from [Keyline Icons](https://github.com/keyline-icons/keyline-icons), MIT License
-  (notice in [LICENSE-keyline-icons.txt](src/main/resources/LICENSE-keyline-icons.txt)), recoloured with a green gradient.
+- The clover icon is the four leaf clover from [Twemoji](https://github.com/jdecked/twemoji) by Twitter, Inc and other
+  contributors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (full text in
+  [LICENSE-twemoji-graphics.txt](src/main/resources/LICENSE-twemoji-graphics.txt)). It is shown as is on a black square.
 - Overgeared, Locks Reforged, MineVegas Casino, Cobblemon, Farmer's Delight, Bountiful, Kingdoms: Villager
   Retaliation, Iron's Spells 'n Spellbooks, Relics, Tensura: Reincarnated, ManasCore, Ice and Fire, Ex Deorum, The Aether, Curios,
   Accessories, The Frozen Dominion, Villager Overhaul, Everflame Core and the other mods named here belong to their

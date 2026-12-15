@@ -9,7 +9,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
 logoFile="betterluck.png"
-credits="Built on Useful Luck by azukaar (MIT). Clover icon from Keyline Icons (MIT)."
+credits="Built on Useful Luck by azukaar (MIT). Clover icon from Twemoji by Twitter, Inc and other contributors (CC BY 4.0)."
 description='''${mod_description}'''
 
 [[mixins]]
