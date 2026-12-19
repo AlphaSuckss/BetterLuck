@@ -22,9 +22,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -42,7 +44,10 @@ public class LuckLootModifier extends LootModifier
         "fortune", BLConfig.FORTUNE,
         "fishing", BLConfig.FISHING,
         "quests", BLConfig.QUESTS,
-        "spawners", BLConfig.SPAWNERS);
+        "spawners", BLConfig.SPAWNERS,
+        "bartering", BLConfig.BARTERING,
+        "boxes", BLConfig.BOXES,
+        "pots", BLConfig.POTS);
 
     private static final Codec<String> PROFILE = Codec.STRING.validate(s -> PROFILES.containsKey(s)
         ? DataResult.success(s)
@@ -104,7 +109,15 @@ public class LuckLootModifier extends LootModifier
             if (filler != null)
                 luck = Math.max(luck, LuckMath.of(filler) - BLConfig.LOOT_LUCK_OFFSET.get());
         }
+        // A barter only knows the piglin: use the luck of the player who gave it the gold.
+        if (this.profile == BLConfig.BARTERING)
+            luck = Math.max(luck, LuckMath.of(Bartering.giver(context.getParamOrNull(LootContextParams.THIS_ENTITY))) - BLConfig.LOOT_LUCK_OFFSET.get());
+        if (this.profile == BLConfig.BOXES)
+            luck = Math.max(luck, LuckMath.of(HandedLoot.player(context.getLevel())) - BLConfig.LOOT_LUCK_OFFSET.get());
         if (luck <= 0 || BLConfig.isTableBlacklisted(tableId))
+            return generatedLoot;
+        // When Silk Touch takes the pot itself, another roll would copy it.
+        if (this.profile == BLConfig.POTS && silkTouch(context) && generatedLoot.stream().anyMatch(s -> s.getItem() instanceof BlockItem))
             return generatedLoot;
 
         int per = Math.max(1, this.per.orElseGet(this.profile.per::get));
@@ -113,14 +126,7 @@ public class LuckLootModifier extends LootModifier
         int saturation = this.saturation.orElseGet(this.profile.saturation::get);
         RandomSource random = context.getRandom();
 
-        int steps = (int) Math.min((long) Math.floor(luck / per) * roll, BLConfig.LOOT_MAX_EXTRA_ROLLS.get());
-        int extra = 0;
-        if (chance >= 1)
-            extra = steps;
-        else
-            for (int i = 0; i < steps; i++)
-                if (random.nextFloat() < chance)
-                    extra++;
+        int extra = extraRolls(luck, per, roll, chance, random);
         if (LuckMath.debugOn())
             LuckMath.debug("{} on {}: luck {} -> {} extra rolls", this.profileName, tableId, luck, extra);
         if (extra <= 0)
@@ -140,8 +146,7 @@ public class LuckLootModifier extends LootModifier
             return generatedLoot;
         }
 
-        // A boss's one-of-a-kind drops (weapons, trophies...) are never doubled unless the config allows it.
-        boolean bossKill = this.profile == BLConfig.ENTITIES && !BLConfig.ENTITIES.bossUnstackables.get()
+        boolean bossKill = this.profile == BLConfig.ENTITIES
             && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Entity entity && BLConfig.isBoss(entity.getType());
 
         // As in Useful Luck: each extra roll rolls the table once and keeps up to `extra` of what came out, so one
@@ -154,8 +159,6 @@ public class LuckLootModifier extends LootModifier
             rolled.removeIf(s -> s.isEmpty() || BLConfig.isBlacklisted(s.getItem()));
             if (spawner)
                 rolled.removeIf(s -> s.is(Items.TRIAL_KEY) || s.is(Items.OMINOUS_TRIAL_KEY));
-            if (bossKill)
-                rolled.removeIf(s -> s.getMaxStackSize() == 1);
             List<ItemStack> picked = new ArrayList<>();
             for (int n = 0; n < extra && !rolled.isEmpty(); n++)
                 // A copy, so merging never grows a stack another mod may still hold on to.
@@ -163,24 +166,62 @@ public class LuckLootModifier extends LootModifier
             mergeLoot(result, picked);
         }
 
+        if (bossKill)
+            limitUniques(result, generatedLoot, BLConfig.ENTITIES.bossUniqueLimit.get());
         if (saturation > 0 && result.size() > saturation)
             thin(result, saturation, random);
+
+        // A mod that only uses the first item of its roll gets the normal loot back and hands out the extras itself.
+        if ((this.profile == BLConfig.BOXES || this.profile == BLConfig.BARTERING)
+            && HandedLoot.keepApart(context.getLevel(), splitOversized(result)))
+            return generatedLoot;
 
         // Extras that won't fit in the container being filled drop beside it rather than being lost.
         int room = this.profile == BLConfig.CHESTS ? ContainerFills.roomForExtras(context.getLevel(), tableId, generatedLoot.size()) : -1;
         if (room >= 0)
         {
-            ObjectArrayList<ItemStack> extras = splitOversized(result);
-            if (extras.size() > room)
+            // Splitting shrinks the merged stacks in place, so carry on with the split list.
+            result = splitOversized(result);
+            if (result.size() > room)
             {
-                ContainerFills.spill(context.getLevel(), new ArrayList<>(extras.subList(room, extras.size())));
-                result = new ObjectArrayList<>(extras.subList(0, room));
+                ContainerFills.spill(context.getLevel(), new ArrayList<>(result.subList(room, result.size())));
+                result = new ObjectArrayList<>(result.subList(0, room));
             }
         }
 
         // Merge the normal loot in after thinning so it is never thinned out.
         mergeLoot(result, generatedLoot);
         return splitOversized(result);
+    }
+
+    public static int extraRolls(double luck, int per, int roll, float chance, RandomSource random)
+    {
+        int steps = (int) Math.min((long) Math.floor(luck / per) * roll, BLConfig.LOOT_MAX_EXTRA_ROLLS.get());
+        if (chance >= 1)
+            return steps;
+        int extra = 0;
+        for (int i = 0; i < steps; i++)
+            if (random.nextFloat() < chance)
+                extra++;
+        return extra;
+    }
+
+    private static boolean silkTouch(LootContext context)
+    {
+        ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+        return tool != null && context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.SILK_TOUCH)
+            .map(silk -> tool.getEnchantmentLevel(silk) > 0).orElse(false);
+    }
+
+    // Drops extra weapons, trophies and other unstackable items past the limit. What the boss dropped by itself counts
+    // towards it and always stays.
+    private static void limitUniques(List<ItemStack> extras, List<ItemStack> normal, int limit)
+    {
+        Map<Kind, Integer> count = new HashMap<>();
+        for (ItemStack stack : normal)
+            if (stack.getMaxStackSize() == 1)
+                count.merge(Kind.of(stack), 1, Integer::sum);
+        extras.removeIf(stack -> stack.getMaxStackSize() == 1 && count.merge(Kind.of(stack), 1, Integer::sum) > limit);
     }
 
     private static boolean isQuestRoll(QuestRewards.Quest quest, ResourceLocation queried)

@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "arkane_domains:cursed_pharaoh", "required": false },
+    { "id": "arkane_domains:dark_shaman", "required": false },
+    { "id": "arkane_domains:savage_druid", "required": false },
+    { "id": "arkane_domains:warlock", "required": false },
+    { "id": "craft_of_the_wild:frost_talus", "required": false },
+    { "id": "craft_of_the_wild:igneo_talus", "required": false },
+    { "id": "craft_of_the_wild:stone_talus", "required": false },
+    { "id": "craft_of_the_wild:stone_talus_luminous", "required": false },
+    { "id": "craft_of_the_wild:stone_talus_rare", "required": false },
+    { "id": "dwarfs_tyranny:skeleton_dwarf_king", "required": false },
+    { "id": "goblins_tyranny:champion_goblin", "required": false },
+    { "id": "goblins_tyranny:leader_goblin", "required": false },
+    { "id": "kingsandmonsters:ogre_lord", "required": false },
+    { "id": "legendary_monsters:ancient_guardian", "required": false },
+    { "id": "legendary_monsters:dune_sentinel", "required": false },
+    { "id": "legendary_monsters:endersent", "required": false },
+    { "id": "legendary_monsters:frostbitten_golem", "required": false },
+    { "id": "legendary_monsters:lava_eater", "required": false },
+    { "id": "legendary_monsters:overgrown_colossus", "required": false },
+    { "id": "legendary_monsters:shulker_mimic", "required": false },
+    { "id": "legendary_monsters:skeletosaurus", "required": false },
+    { "id": "legendary_monsters:withered_abomination", "required": false },
+    { "id": "oddities:queen_of_orchid", "required": false },
+    { "id": "the_sift:monarch", "required": false }
+  ]
+}

@@ -23,12 +23,12 @@ public abstract class BlockBreakMixin
     @Inject(method = "destroyBlock", at = @At("HEAD"))
     private void betterluck$breakStart(BlockPos pos, CallbackInfoReturnable<Boolean> cir)
     {
-        ContainerFills.beginBreak(this.player);
+        ContainerFills.beginUse(this.player);
     }
 
     @Inject(method = "destroyBlock", at = @At("RETURN"))
     private void betterluck$breakEnd(BlockPos pos, CallbackInfoReturnable<Boolean> cir)
     {
-        ContainerFills.endBreak();
+        ContainerFills.endUse();
     }
 }

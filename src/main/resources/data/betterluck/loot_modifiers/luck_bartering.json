@@ -1,0 +1,13 @@
+{
+  "type": "betterluck:luck_modifier",
+  "profile": "bartering",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^.*?:gameplay/piglin_bartering$" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^alexscaves:gameplay/deep_one_(knight_|mage_)?barter$" }
+      ]
+    }
+  ]
+}

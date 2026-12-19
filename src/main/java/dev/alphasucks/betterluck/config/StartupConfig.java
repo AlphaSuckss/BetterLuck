@@ -25,7 +25,7 @@ public final class StartupConfig
         new Entry("compat", "curios", "Curios compat (the Rabbit's Foot charm)."),
         new Entry("compat", "accessories", "Accessories compat (the Rabbit's Foot charm)."),
         new Entry("compat", "lootr", "Lootr compat (archaeology bonus finds from Lootr's brushable blocks)."),
-        new Entry("compat", "villagerretaliation", "Villager Retaliation compat (luck on quest rewards)."),
+        new Entry("compat", "villagerretaliation", "Villager Retaliation compat (quest rewards, gifts and rare trades)."),
         new Entry("compat", "ironsspellbooks", "Iron's Spells 'n Spellbooks compat (luck on spell levels from loot)."),
         new Entry("compat", "relics", "Relics compat (luck when rerolling a relic's ability stats)."),
         new Entry("compat", "tensura", "Tensura: Reincarnated compat (engravings, skill chances, learning, summoning, reincarnation, praying path, crits)."),
@@ -34,11 +34,28 @@ public final class StartupConfig
         new Entry("compat", "aether", "The Aether compat (Holystone ambrosium, Candy Cane Sword, Pig Slayer, Sheepuff wool, golden amber)."),
         new Entry("compat", "villageroverhaul", "Villager Overhaul compat (keeps the villager discount when it sets prices)."),
         new Entry("compat", "everflamecore", "Everflame Core compat (luck in its Texas Hold'em)."),
+        new Entry("compat", "recased", "Re-Cased compat (the odds on a loot case's reel)."),
+        new Entry("compat", "aquaculture", "Aquaculture compat (its boxes and the double hook)."),
+        new Entry("compat", "treasureballoons", "Treasure Balloons compat (luck on a balloon's loot)."),
+        new Entry("compat", "alexscaves", "Alex's Caves compat (bartering with Deep Ones)."),
+        new Entry("compat", "arkanedomains", "Arkane Domains compat (boss relics and jars)."),
+        new Entry("compat", "thesift", "The Sift compat (bartering with Singers)."),
+        new Entry("compat", "wanancientbeasts", "Wan's Ancient Beasts compat (suspicious ice)."),
+        new Entry("compat", "dwarfstyranny", "Dwarf's Tyranny compat (Resonant Geodes and gem requests)."),
+        new Entry("compat", "netherexpansion", "Jaden's Nether Expansion compat (Brazier Chests)."),
+        new Entry("compat", "gatewayofdoom", "Gateway of Doom compat (rewards)."),
+        new Entry("compat", "incursions", "Incursions compat (victory loot)."),
+        new Entry("compat", "frozendominion", "The Frozen Dominion compat (the Wedding Well and Everfrost armour)."),
+        new Entry("compat", "ancientremnants", "Ancient Remnants compat (Research Scraps)."),
+        new Entry("compat", "echoesofhorizon", "Echoes of Horizon compat (crab traps)."),
+        new Entry("compat", "apothicattributes", "Apothic Attributes compat (crits and dodges)."),
         new Entry("features", "archaeology", "The archaeology bonus find (hooks into brushing)."),
         new Entry("features", "trialSpawners", "Luck for trial spawner rewards (hooks into trial spawners)."),
         new Entry("features", "enchantingTable", "Enchanting table luck (hooks into the enchanted-item trigger)."),
         new Entry("features", "villagerDiscount", "Villager and wandering trader discount (hooks into villagers' per-player prices and the trade screen)."),
-        new Entry("features", "containers", "Chest luck for any container loot, whatever the table is called (hooks into filling containers and breaking blocks)."));
+        new Entry("features", "containers", "Chest luck for any container loot, whatever the table is called (hooks into filling containers and breaking blocks)."),
+        new Entry("features", "piglinBartering", "Luck for piglin bartering (hooks into piglins taking gold)."),
+        new Entry("features", "petTaming", "Luck for taming other mods' pets (hooks into each pet's taming roll)."));
 
     private static Map<String, Boolean> values;
 

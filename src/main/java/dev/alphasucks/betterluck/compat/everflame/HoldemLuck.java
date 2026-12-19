@@ -56,7 +56,7 @@ public final class HoldemLuck
     private static boolean holding(HoldemGame game, int i)
     {
         HoldemGame.Seat seat = game.seat(i);
-        return seat != null && seat.inHand && seat.cards[0] != Cards.NONE && seat.cards[1] != Cards.NONE;
+        return seat != null && seat.live() && seat.cards[0] != Cards.NONE && seat.cards[1] != Cards.NONE;
     }
 
     // ------------------------------------------------------------ hole cards
@@ -129,6 +129,9 @@ public final class HoldemLuck
         if (lean == null)
             return;
         Random random = new Random();
+        boolean[] holding = new boolean[HoldemGame.SEATS];
+        for (int i = 0; i < HoldemGame.SEATS; i++)
+            holding[i] = holding(game, i);
         List<Integer> board = new ArrayList<>(game.board());
         for (int k = 0; k < count; k++)
         {
@@ -136,13 +139,19 @@ public final class HoldemLuck
             if (at >= deck.length)
                 return;
             double[] weight = new double[deck.length];
+            long[] score = new long[HoldemGame.SEATS];
             double total = 0;
             for (int j = at; j < deck.length; j++)
             {
                 board.add(deck[j]);
+                // Score each hand once; a lucky player is ahead when nobody still in beats them.
+                long best = Long.MIN_VALUE;
+                for (int i = 0; i < HoldemGame.SEATS; i++)
+                    if (holding[i])
+                        best = Math.max(best, score[i] = strength(game.seat(i).cards, board));
                 double w = 1;
                 for (int i = 0; i < HoldemGame.SEATS; i++)
-                    if (lean[i] > 1 && ahead(game, i, board))
+                    if (lean[i] > 1 && score[i] == best)
                         w *= lean[i];
                 board.removeLast();
                 weight[j] = w;
@@ -165,16 +174,6 @@ public final class HoldemLuck
             board.add(card);
         }
         LuckMath.debug("hold'em board leaned {} -> {}", game.board(), board);
-    }
-
-    // Whether seat i's hand with this board is at least as good as every other hand still in.
-    private static boolean ahead(HoldemGame game, int i, List<Integer> board)
-    {
-        long mine = strength(game.seat(i).cards, board);
-        for (int o = 0; o < HoldemGame.SEATS; o++)
-            if (o != i && holding(game, o) && strength(game.seat(o).cards, board) > mine)
-                return false;
-        return true;
     }
 
     // Hand strength from two hole cards and the board so far. With five or more cards this is Everflame Core's own

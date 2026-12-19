@@ -77,6 +77,17 @@ public final class CasinoLuck
 
     public static int adjustChance(Game game, int chance, @Nullable ServerPlayer player)
     {
+        return adjustChance(game, chance, player, 1);
+    }
+
+    // MineVegas pays green at roulette on chance/18 rather than chance percent, so a green bet leans its own odds.
+    public static int adjustRoulette(Object table, int chance, @Nullable ServerPlayer player)
+    {
+        return adjustChance(Game.ROULETTE, chance, player, player != null && stakedGreen(table) ? 18 : 1);
+    }
+
+    private static int adjustChance(Game game, int chance, @Nullable ServerPlayer player, int scale)
+    {
         if (player == null || !on(game.toggle.get()))
             return chance;
         double lean = lean(player);
@@ -94,13 +105,34 @@ public final class CasinoLuck
         }
         else
             return chance;
-        double target = Mth.clamp(leanChance(base, lean), 0, 100);
+        double target = Mth.clamp(scale * leanChance(base / scale, lean), 0, 100);
         // MineVegas takes whole percents; round randomly so e.g. 65.4 averages out to 65.4 rather than 65.
         int whole = (int) Math.floor(target);
         if (whole < 100 && player.getRandom().nextDouble() < target - whole)
             whole++;
         LuckMath.debug("casino {} for {} (lean {}): chance {} -> {}", game, player.getScoreboardName(), lean, chance, whole);
         return whole;
+    }
+
+    private static volatile Method stakedColor;
+
+    private static boolean stakedGreen(Object table)
+    {
+        try
+        {
+            Method colour = stakedColor;
+            if (colour == null)
+            {
+                colour = Class.forName(table.getClass().getPackageName() + ".RouletteMenu", false, table.getClass().getClassLoader())
+                    .getMethod("stakedColor", net.minecraft.world.Container.class);
+                stakedColor = colour;
+            }
+            return TableLuck.field(table, "bets") instanceof net.minecraft.world.Container bets && (int) colour.invoke(null, bets) == 2;
+        }
+        catch (ReflectiveOperationException | RuntimeException e)
+        {
+            return false;
+        }
     }
 
     private static volatile Method baccaratCheck;

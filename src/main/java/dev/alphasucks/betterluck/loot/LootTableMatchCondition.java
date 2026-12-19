@@ -46,6 +46,10 @@ public record LootTableMatchCondition(Pattern pattern, Map<ResourceLocation, Boo
     public boolean test(LootContext context)
     {
         ResourceLocation id = context.getQueriedLootTableId();
-        return id != null && this.cache.computeIfAbsent(id, k -> this.pattern.matcher(k.toString()).matches());
+        if (id == null)
+            return false;
+        // This runs on every loot roll, so the cached answer is read without building a lambda.
+        Boolean known = this.cache.get(id);
+        return known != null ? known : this.cache.computeIfAbsent(id, k -> this.pattern.matcher(k.toString()).matches());
     }
 }

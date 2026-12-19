@@ -23,10 +23,10 @@ public final class ContainerFills
 {
     private record Fill(ResourceLocation table, @Nullable Player player, Container container, @Nullable Vec3 origin, Level level,
                         long time, List<ItemStack> spill) {}
-    private record Breaker(Player player, Level level, long time) {}
+    private record User(Player player, Level level, long time) {}
 
     private static final ThreadLocal<Fill> CURRENT = new ThreadLocal<>();
-    private static final ThreadLocal<Breaker> BREAKER = new ThreadLocal<>();
+    private static final ThreadLocal<User> USER = new ThreadLocal<>();
 
     private ContainerFills() {}
 
@@ -37,7 +37,7 @@ public final class ContainerFills
         if (id == null)
             return;
         ServerLevel level = params.getLevel();
-        Player player = params.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player p ? p : breaker(level);
+        Player player = params.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player p ? p : user(level);
         CURRENT.set(new Fill(id, player, container, params.getParamOrNull(LootContextParams.ORIGIN), level, level.getGameTime(),
             new ArrayList<>()));
     }
@@ -101,20 +101,21 @@ public final class ContainerFills
         return fill;
     }
 
-    public static void beginBreak(Player player)
+    // The player breaking a pot or lighting a Brazier Chest.
+    public static void beginUse(Player player)
     {
-        BREAKER.set(new Breaker(player, player.level(), player.level().getGameTime()));
+        USER.set(new User(player, player.level(), player.level().getGameTime()));
     }
 
-    public static void endBreak()
+    public static void endUse()
     {
-        BREAKER.remove();
+        USER.remove();
     }
 
     @Nullable
-    private static Player breaker(Level level)
+    private static Player user(Level level)
     {
-        Breaker b = BREAKER.get();
+        User b = USER.get();
         return b != null && b.level() == level && b.time() == level.getGameTime() ? b.player() : null;
     }
 }

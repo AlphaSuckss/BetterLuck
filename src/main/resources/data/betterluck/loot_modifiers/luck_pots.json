@@ -1,0 +1,14 @@
+{
+  "type": "betterluck:luck_modifier",
+  "profile": "pots",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^supplementaries:blocks/urn$" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^betterarcheology:blocks/loot_vase.*" },
+        { "condition": "betterluck:loot_table_match", "loot_table_id": "^the_beyond:blocks/amphora$" }
+      ]
+    }
+  ]
+}

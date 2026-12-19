@@ -1,0 +1,7 @@
+{
+  "type": "betterluck:luck_modifier",
+  "profile": "boxes",
+  "conditions": [
+    { "condition": "betterluck:handed_loot" }
+  ]
+}

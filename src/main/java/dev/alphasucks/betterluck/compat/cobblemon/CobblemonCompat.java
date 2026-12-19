@@ -1,9 +1,12 @@
 package dev.alphasucks.betterluck.compat.cobblemon;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.drop.DropEntry;
+import com.cobblemon.mod.common.api.drop.EvolutionItemDropEntry;
+import com.cobblemon.mod.common.api.drop.ItemDropEntry;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.drops.LootDroppedEvent;
 import com.cobblemon.mod.common.api.events.pokemon.ShinyChanceCalculationEvent;
@@ -13,7 +16,9 @@ import com.cobblemon.mod.common.pokemon.Pokemon;
 import dev.alphasucks.betterluck.LuckMath;
 import dev.alphasucks.betterluck.config.BLConfig;
 import kotlin.jvm.functions.Function3;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 
 public final class CobblemonCompat
 {
@@ -53,7 +58,16 @@ public final class CobblemonCompat
         if (chance <= 0 || player.getRandom().nextDouble() >= chance)
             return;
         Pokemon pokemon = event.getEntity() instanceof PokemonEntity entity ? entity.getPokemon() : null;
-        List<DropEntry> extra = event.getTable().getDrops(event.getTable().getAmount(), pokemon);
+        List<DropEntry> extra = new ArrayList<>(event.getTable().getDrops(event.getTable().getAmount(), pokemon));
+        // Only plain item drops roll again: never a command (it would run twice), an evolution item, a one-of-a-kind
+        // item or a blacklisted one.
+        extra.removeIf(entry ->
+        {
+            if (!(entry instanceof ItemDropEntry item) || entry instanceof EvolutionItemDropEntry)
+                return true;
+            Item dropped = BuiltInRegistries.ITEM.getOptional(item.getItem()).orElse(null);
+            return dropped == null || dropped.getDefaultMaxStackSize() <= 1 || BLConfig.isBlacklisted(dropped);
+        });
         event.getDrops().addAll(extra);
         LuckMath.debug("cobblemon extra drop roll for {}: {} more", player.getScoreboardName(), extra.size());
     }

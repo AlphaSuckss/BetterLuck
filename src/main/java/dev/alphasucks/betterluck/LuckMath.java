@@ -1,5 +1,7 @@
 package dev.alphasucks.betterluck;
 
+import java.util.function.BooleanSupplier;
+
 import javax.annotation.Nullable;
 
 import dev.alphasucks.betterluck.config.BLConfig;
@@ -79,6 +81,39 @@ public final class LuckMath
             return 1;
         }
         return roll;
+    }
+
+    // For a roll that wins when it comes in under its odds: good luck lowers it, bad luck raises it, so the odds themselves
+    // go up or down by luck * perLuck. Only for odds under 100%.
+    public static double luckyRoll(double roll, @Nullable Player player, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max, String what)
+    {
+        double odds = oddsFactor(player, perLuck, max);
+        if (odds != 1)
+            debug("{} for {}: odds x{}", what, player.getScoreboardName(), odds);
+        return roll / odds;
+    }
+
+    public static double oddsFactor(@Nullable Player player, ModConfigSpec.DoubleValue perLuck, ModConfigSpec.DoubleValue max)
+    {
+        if (player == null || !ready())
+            return 1;
+        double boost = signed(of(player), perLuck, max);
+        return boost >= 0 ? 1 + boost : 1 / (1 - boost);
+    }
+
+    // Good luck may give a lost roll another try; bad luck may make a won one prove itself again.
+    public static boolean anotherTry(boolean won, BooleanSupplier roll, @Nullable Player player, ModConfigSpec.DoubleValue perLuck,
+        ModConfigSpec.DoubleValue max, net.minecraft.util.RandomSource random, String what)
+    {
+        if (player == null || !ready())
+            return won;
+        double chance = signed(of(player), perLuck, max);
+        if (chance == 0 || won == chance > 0 || random.nextDouble() >= Math.abs(chance))
+            return won;
+        boolean again = roll.getAsBoolean();
+        if (again != won)
+            debug("{} for {}: {} on another try", what, player.getScoreboardName(), again ? "won" : "lost");
+        return again;
     }
 
     @Nullable

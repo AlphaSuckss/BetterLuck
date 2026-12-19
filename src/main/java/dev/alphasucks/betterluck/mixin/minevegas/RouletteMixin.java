@@ -23,6 +23,6 @@ public abstract class RouletteMixin
         require = 0)
     private int betterluck$luckyChance(int chance, @Local(argsOnly = true) ServerPlayer player)
     {
-        return CasinoLuck.adjustChance(CasinoLuck.Game.ROULETTE, chance, player);
+        return CasinoLuck.adjustRoulette(this, chance, player);
     }
 }

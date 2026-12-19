@@ -12,9 +12,11 @@ import com.mojang.serialization.MapCodec;
 import dev.alphasucks.betterluck.config.BLConfig;
 import dev.alphasucks.betterluck.config.StartupConfig;
 import dev.alphasucks.betterluck.loot.ContainerFillCondition;
+import dev.alphasucks.betterluck.loot.HandedLootCondition;
 import dev.alphasucks.betterluck.loot.EnchantUpgradeModifier;
 import dev.alphasucks.betterluck.loot.LootTableMatchCondition;
 import dev.alphasucks.betterluck.loot.LuckLootModifier;
+import dev.alphasucks.betterluck.loot.NeptunesBountyModifier;
 import dev.alphasucks.betterluck.loot.QuestRewardCondition;
 import dev.alphasucks.betterluck.loot.TrialSpawnerRewardCondition;
 import net.minecraft.core.registries.Registries;
@@ -44,6 +46,8 @@ public final class BetterLuck
         LOOT_MODIFIERS.register("luck_modifier", () -> LuckLootModifier.CODEC);
     public static final Supplier<MapCodec<EnchantUpgradeModifier>> ENCHANT_UPGRADE =
         LOOT_MODIFIERS.register("enchant_upgrade", () -> EnchantUpgradeModifier.CODEC);
+    public static final Supplier<MapCodec<NeptunesBountyModifier>> NEPTUNES_BOUNTY =
+        LOOT_MODIFIERS.register("neptunes_bounty", () -> NeptunesBountyModifier.CODEC);
 
     private static final DeferredRegister<LootItemConditionType> LOOT_CONDITIONS =
         DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, MODID);
@@ -55,6 +59,8 @@ public final class BetterLuck
         LOOT_CONDITIONS.register("quest_reward", () -> QuestRewardCondition.TYPE);
     public static final Supplier<LootItemConditionType> CONTAINER_FILL =
         LOOT_CONDITIONS.register("container_fill", () -> ContainerFillCondition.TYPE);
+    public static final Supplier<LootItemConditionType> HANDED_LOOT =
+        LOOT_CONDITIONS.register("handed_loot", () -> HandedLootCondition.TYPE);
 
     public BetterLuck(IEventBus modBus, ModContainer container)
     {

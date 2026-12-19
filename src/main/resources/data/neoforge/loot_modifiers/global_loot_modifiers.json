@@ -7,6 +7,10 @@
     "betterluck:luck_fishing",
     "betterluck:luck_quests",
     "betterluck:luck_spawners",
+    "betterluck:luck_bartering",
+    "betterluck:luck_boxes",
+    "betterluck:luck_pots",
+    "betterluck:neptunes_bounty",
     "betterluck:enchant_upgrade"
   ]
 }

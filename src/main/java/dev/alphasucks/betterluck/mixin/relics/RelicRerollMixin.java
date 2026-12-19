@@ -11,6 +11,7 @@ import dev.alphasucks.betterluck.config.BLConfig;
 import it.hurts.sskirillss.relics.items.relics.base.IRelicItem;
 import it.hurts.sskirillss.relics.network.packets.leveling.PacketRelicTweak;
 import it.hurts.sskirillss.relics.utils.EntityUtils;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -52,7 +53,7 @@ public abstract class RelicRerollMixin
         {
             rerolled = original.call(relic, player, stack, ability);
             if (rerolled && boostedCost != realCost)
-                player.giveExperiencePoints(boostedCost - realCost);
+                betterluck$refund(player, boostedCost - realCost);
             return rerolled;
         }
         finally
@@ -73,6 +74,27 @@ public abstract class RelicRerollMixin
             relic.setRelicLuck(stack, Math.clamp(restored, 0, max));
             LuckMath.debug("relic reroll for {}: relic luck {} {}{} during the roll, {} after", player.getScoreboardName(), before, applied < 0 ? "" : "+", applied,
                 Math.clamp(restored, 0, max));
+        }
+    }
+
+    // Gives back the difference the way vanilla adds experience, but without the XP-gain event: another mod that
+    // multiplies or cancels XP gains must not turn the refund into free XP or a higher price.
+    private static void betterluck$refund(Player player, int amount)
+    {
+        player.experienceProgress += (float) amount / player.getXpNeededForNextLevel();
+        player.totalExperience = Mth.clamp(player.totalExperience + amount, 0, Integer.MAX_VALUE);
+        while (player.experienceProgress < 0)
+        {
+            float points = player.experienceProgress * player.getXpNeededForNextLevel();
+            boolean hadLevel = player.experienceLevel > 0;
+            player.giveExperienceLevels(-1);
+            player.experienceProgress = hadLevel ? 1 + points / player.getXpNeededForNextLevel() : 0;
+        }
+        while (player.experienceProgress >= 1)
+        {
+            player.experienceProgress = (player.experienceProgress - 1) * player.getXpNeededForNextLevel();
+            player.giveExperienceLevels(1);
+            player.experienceProgress /= player.getXpNeededForNextLevel();
         }
     }
 }

@@ -121,10 +121,15 @@ public final class TableLuck
             ROUNDS.put(round, new Seats(lean, bets));
             LuckMath.debug("casino group {} with {} players: lean {}", game, count, Arrays.toString(lean));
         }
-        catch (ReflectiveOperationException | RuntimeException e)
+        catch (ReflectiveOperationException e)
         {
             broken = true;
             BetterLuck.LOGGER.warn("Better Luck could not read a MineVegas group round; group rounds get no luck", e);
+        }
+        catch (RuntimeException e)
+        {
+            // Only this round goes without luck.
+            BetterLuck.LOGGER.debug("Better Luck skipped luck for a MineVegas group round", e);
         }
     }
 

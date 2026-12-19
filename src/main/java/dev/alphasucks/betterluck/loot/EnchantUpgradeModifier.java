@@ -8,6 +8,7 @@ import dev.alphasucks.betterluck.config.BLConfig;
 import dev.alphasucks.betterluck.config.StartupConfig;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -40,6 +41,13 @@ public class EnchantUpgradeModifier extends LootModifier
             || context.hasParam(LootContextParams.BLOCK_STATE))
             return loot;
         double luck = LuckMath.lootLuck(context, false);
+        // A pot's or broken chest's loot is rolled with no player in it: use the luck of the player breaking it.
+        if (LuckMath.playerFrom(context) == null)
+        {
+            Player filler = ContainerFills.player(context.getLevel(), context.getQueriedLootTableId());
+            if (filler != null)
+                luck = Math.max(luck, LuckMath.of(filler));
+        }
         double chance = LuckMath.positive(luck, BLConfig.ENCHANT_UPGRADE_PER_LUCK, BLConfig.ENCHANT_UPGRADE_MAX);
         double overMax = BLConfig.ENCHANT_UPGRADE_OVER_MAX.get()
             ? LuckMath.positive(luck, BLConfig.ENCHANT_UPGRADE_OVER_MAX_PER_LUCK, BLConfig.ENCHANT_UPGRADE_OVER_MAX_MAX) : 0;

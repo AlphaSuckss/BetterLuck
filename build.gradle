@@ -73,7 +73,14 @@ def compat = [
         lootr         : [compile: ['lootr-neoforge-1.21.1-1.11.38.127.jar']],
         // No Better Luck code for these: loaded only to test that they work alongside it.
         tide          : [runtime: ['tide-neoforge-1.21.1-2.1.1.jar', 'cloth-config-15.0.140-neoforge.jar']],
+        // Re-Cased's case reel. It needs MintLib in game.
+        recased       : [compile: ['recased-2.3.0-1.21.1-neoforge.jar'], runtime: ['mint_lib-0.5.2-1.21.1-neoforge.jar']],
+        // These hooks are @Pseudo with vanilla types, so the jars are only for test runs.
         aquaculture   : [runtime: ['Aquaculture-1.21.1-2.7.22.jar']],
+        balloons      : [runtime: ['realmrpg_balloons-1.0.0-neoforge-1.21.1.jar']],
+        alexscaves    : [runtime: ['alexscaves-1.1.3-neoforge+1.21.1.jar', 'codxlib-1.6.1-neoforge+1.21.1.jar']],
+        // Karkinos's loot table isn't in an entities/ folder.
+        echoesofhorizon: [runtime: ['eoh-1.0.3-neoforge-1.21.1.jar', 'echoes_core-1.0.3-neoforge-1.21.1.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar']],
         fishingreal   : [runtime: ['fishingreal-neoforge-1.21.1-1.9.1.jar']],
         apotheosis    : [runtime: ['Apotheosis-1.21.1-8.9.0.jar', 'Placebo-1.21.1-9.9.4.jar', 'Patchouli-1.21.1-93-NEOFORGE.jar',
                                    'ApothicAttributes-1.21.1-2.11.0.jar', 'ApothicEnchanting-1.21.1-1.6.4.jar', 'ApothicSpawners-1.21.1-1.4.0.jar']],
@@ -95,21 +102,45 @@ def compat = [
         // Container loot outside chests/: jvs:chest/*, Supplementaries' galleon chest and safe.
         jvs           : [runtime: ['jvs-neoforge-1.21.1-0.2.2.jar']],
         supplementaries: [runtime: ['supplementaries-1.21.1-4.1.6-neoforge.jar', 'moonlight-1.21.1-3.9.5-neoforge.jar']],
+        // The gateway's reward classes. The ones below it are @Pseudo with vanilla types, so their jars are only for test runs.
+        gateway       : [compile: ['gatewayofdoom-neoforge-1.21.1-2.3.7.jar']],
+        arkane        : [runtime: ['arkane_domains-1.8.6-neoforge-1.21.1.jar']],
+        thesift       : [runtime: ['mielon-s-the-sift-2.0.6-mc1.21.1-neo.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar']],
+        dwarfs        : [runtime: ['dwarfs_tyranny-1.0.9-neoforge-1.21.1.jar']],
+        netherexp     : [runtime: ['Jadens-Nether-Expansion-2.4.1.jar', 'ElysiumAPI-1.21.1-2.0.1.jar', 'lodestone-1.21.1-1.8.2.jar', 'curios-neoforge-9.6.1+1.21.1.jar']],
+        incursions    : [runtime: ['incursions-neoforge-1.21.1-1.0.4.jar']],
+        remnants      : [runtime: ['ancient_remnants-1.5.2+1.21.1-neoforge.jar', 'fragmentum-5.6.0-1.21.1-neoforge.jar', 'kotlinforforge-5.13.0-all.jar']],
+        courierowls   : [runtime: ['courier_owls-1.21.1-1.0.10-neoforge.jar', 'moonlight-1.21.1-3.9.5-neoforge.jar']],
+        goblins       : [runtime: ['goblins_tyranny-neoforge-1.21.1-1.2.5.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar']],
+        // Bosses in the betterluck:bosses tag.
+        kingsandmonsters: [runtime: ['kingsandmonsters-2.1.0.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar', 'curios-neoforge-9.6.1+1.21.1.jar']],
+        oddities      : [runtime: ['oddities-1.0.0-neoforge-1.21.1.jar']],
+        // Pets to tame.
+        legendarymonsters: [runtime: ['legendary_monsters-2.2.4 MC 1.21.1.jar']],
+        mutateditems  : [runtime: ['mutated_items-2.0.2-neoforge-1.21.1.jar']],
+        sweetyarchaeology: [runtime: ['sweety_archaeology-1.1.1-neoforge-1.21.1.jar']],
+        greatoutdoors : [runtime: ['TheGreatOutdoors_1.21.1Neoforge_V1.5.1.jar', 'geckolib-neoforge-1.21.1-4.9.6.jar']],
+        // Breakable pots (luck_pots.json).
+        betterarcheology: [runtime: ['betterarcheology-neoforge-1.21.1-1.3.9.jar', 'architectury-13.0.12-neoforge.jar', 'resourcefulconfig-neoforge-1.21-3.0.11.jar']],
+        thebeyond     : [runtime: ['the_beyond-1.0.2.jar']],
         // Everflame Core's Texas Hold'em, played on MineVegas poker tables.
         everflame     : [compile: ['everflame-core-1.5.0+neoforge-1.21.1.jar'], runtime: ['minevegas-casino-neoforge-1.21.1-1.1.5.jar']],
 ]
 def testMods = project.findProperty('test_mods')?.toString()?.split(',')?.collect { it.trim() } as Set
 def compileJars = [] as Set
 def runtimeJars = [] as Set
+def leftOut = [] as Set
 compat.each { name, jars ->
     // compileExtra: needed to compile only (the Kotlin stdlib, which Kotlin for Forge already provides in game).
     def needed = (jars.compile ?: []) + (jars.runtime ?: [])
     def present = (needed + (jars.compileExtra ?: [])).every { file("libs/$it").exists() }
     if (jars.compile) {
-        if (present) {
+        // Runtime jars are only for test runs; compiling needs just the compile jars.
+        if ((jars.compile + (jars.compileExtra ?: [])).every { file("libs/$it").exists() }) {
             compileJars.addAll(jars.compile + (jars.compileExtra ?: []))
         } else {
             sourceSets.main.java.exclude "dev/alphasucks/betterluck/compat/${name}/**", "dev/alphasucks/betterluck/mixin/${name}/**"
+            leftOut.add(name)
             logger.lifecycle("Better Luck: jars for ${name} not in libs/, building without ${name} compat")
         }
     }
@@ -123,6 +154,22 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// A compat left out of the build must leave the mixin config too, or the game would stop at startup looking for it.
+processResources {
+    inputs.property 'leftOut', leftOut.sort().join(',')
+    doLast {
+        def config = file("${destinationDir}/betterluck.mixins.json")
+        if (!leftOut.isEmpty() && config.exists()) {
+            def json = new groovy.json.JsonSlurper().parse(config)
+            ['mixins', 'client', 'server'].each { key ->
+                if (json[key] != null)
+                    json[key] = json[key].findAll { mixin -> !leftOut.any { mixin.startsWith("${it}.") } }
+            }
+            config.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+        }
+    }
+}
 
 var modProperties = [
         minecraft_version      : minecraft_version,

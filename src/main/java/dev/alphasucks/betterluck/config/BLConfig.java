@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -11,7 +12,9 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.Tags;
@@ -40,6 +43,9 @@ public final class BLConfig
     public static final LootProfile FISHING;
     public static final LootProfile QUESTS;
     public static final LootProfile SPAWNERS;
+    public static final LootProfile BARTERING;
+    public static final LootProfile BOXES;
+    public static final LootProfile POTS;
     public static final ModConfigSpec.BooleanValue ENCHANT_UPGRADE_ENABLED;
     public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_PER_LUCK;
     public static final ModConfigSpec.DoubleValue ENCHANT_UPGRADE_MAX;
@@ -220,6 +226,87 @@ public final class BLConfig
 
     // ---------------------------------------------------------------- The Frozen Dominion
     public static final ModConfigSpec.BooleanValue FROZEN_DOMINION_ENABLED;
+    public static final ModConfigSpec.BooleanValue FROZEN_WEDDING_WELL;
+    public static final ModConfigSpec.DoubleValue FROZEN_WELL_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue FROZEN_WELL_MAX;
+    public static final ModConfigSpec.BooleanValue FROZEN_EVERFROST;
+    public static final ModConfigSpec.DoubleValue FROZEN_EVERFROST_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue FROZEN_EVERFROST_MAX;
+
+    // ---------------------------------------------------------------- Echoes of Horizon
+    public static final ModConfigSpec.BooleanValue ECHOES_ENABLED;
+    public static final ModConfigSpec.BooleanValue ECHOES_CRAB_TRAP;
+    public static final ModConfigSpec.DoubleValue ECHOES_TRITON_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue ECHOES_TRITON_MAX;
+
+    // ---------------------------------------------------------------- Re-Cased
+    public static final ModConfigSpec.BooleanValue RECASED_ENABLED;
+    public static final ModConfigSpec.DoubleValue RECASED_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue RECASED_MAX;
+
+    // ---------------------------------------------------------------- Arkane Domains
+    public static final ModConfigSpec.BooleanValue ARKANE_ENABLED;
+    public static final ModConfigSpec.BooleanValue ARKANE_BOSSES;
+    public static final ModConfigSpec.BooleanValue ARKANE_JARS;
+    public static final ModConfigSpec.DoubleValue ARKANE_DROP_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue ARKANE_DROP_MAX;
+
+    // ---------------------------------------------------------------- The Sift
+    public static final ModConfigSpec.BooleanValue SIFT_ENABLED;
+
+    // ---------------------------------------------------------------- Wan's Ancient Beasts
+    public static final ModConfigSpec.BooleanValue WAB_ENABLED;
+
+    // ---------------------------------------------------------------- Dwarf's Tyranny
+    public static final ModConfigSpec.BooleanValue DWARFS_ENABLED;
+    public static final ModConfigSpec.DoubleValue DWARFS_GEM_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue DWARFS_GEM_MAX;
+    public static final ModConfigSpec.BooleanValue DWARFS_REQUESTS;
+    public static final ModConfigSpec.DoubleValue DWARFS_REQUEST_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue DWARFS_REQUEST_MAX;
+
+    // ---------------------------------------------------------------- Jaden's Nether Expansion
+    public static final ModConfigSpec.BooleanValue NETHEREXP_ENABLED;
+
+    // ---------------------------------------------------------------- Gateway of Doom
+    public static final ModConfigSpec.BooleanValue GATEWAY_ENABLED;
+    public static final ModConfigSpec.DoubleValue GATEWAY_REWARD_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue GATEWAY_REWARD_MAX;
+
+    // ---------------------------------------------------------------- Incursions
+    public static final ModConfigSpec.BooleanValue INCURSIONS_ENABLED;
+
+    // ---------------------------------------------------------------- Ancient Remnants
+    public static final ModConfigSpec.BooleanValue REMNANTS_ENABLED;
+    public static final ModConfigSpec.DoubleValue REMNANTS_SCRAP_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue REMNANTS_SCRAP_MAX;
+
+    // ---------------------------------------------------------------- Aquaculture
+    public static final ModConfigSpec.BooleanValue AQUA_DOUBLE_HOOK;
+    public static final ModConfigSpec.DoubleValue AQUA_DOUBLE_HOOK_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue AQUA_DOUBLE_HOOK_MAX;
+
+    // ---------------------------------------------------------------- Villager Retaliation
+    public static final ModConfigSpec.BooleanValue VR_GIFTS;
+    public static final ModConfigSpec.DoubleValue VR_GIFT_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue VR_GIFT_MAX;
+    public static final ModConfigSpec.BooleanValue VR_RARE_TRADES;
+    public static final ModConfigSpec.DoubleValue VR_TRADE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue VR_TRADE_MAX;
+
+    // ---------------------------------------------------------------- taming
+    // By the namespace of the pet.
+    public static final Map<String, ModConfigSpec.BooleanValue> TAMING;
+    public static final ModConfigSpec.DoubleValue TAMING_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue TAMING_MAX;
+
+    // ---------------------------------------------------------------- Apothic Attributes
+    public static final ModConfigSpec.BooleanValue APOTHIC_CRITS;
+    public static final ModConfigSpec.DoubleValue APOTHIC_CRIT_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue APOTHIC_CRIT_MAX;
+    public static final ModConfigSpec.BooleanValue APOTHIC_DODGES;
+    public static final ModConfigSpec.DoubleValue APOTHIC_DODGE_PER_LUCK;
+    public static final ModConfigSpec.DoubleValue APOTHIC_DODGE_MAX;
 
     // ---------------------------------------------------------------- debug
     public static final ModConfigSpec.BooleanValue DEBUG_LOG;
@@ -232,7 +319,7 @@ public final class BLConfig
         public final ModConfigSpec.DoubleValue chance;
         public final ModConfigSpec.IntValue saturation;
         @Nullable
-        public final ModConfigSpec.BooleanValue bossUnstackables;
+        public final ModConfigSpec.IntValue bossUniqueLimit;
         @Nullable
         public final ModConfigSpec.BooleanValue anyContainer;
 
@@ -261,11 +348,11 @@ public final class BLConfig
             this.saturation = b.comment("Above this many stacks, duplicate unstackable items start being thinned out so one item",
                     "cannot fill the whole container. 0 turns the thinning off.")
                 .translation(KEY + "saturation").defineInRange("saturation", saturation, 0, 1000);
-            this.bossUnstackables = !bossOption ? null
-                : b.comment("Let extra rolls on boss kills (mobs in the c:bosses tag) add unstackable items: weapons, trophies,",
-                        "eggs, music discs. Off by default so a boss's one-of-a-kind drop can't be doubled; stackable drops like",
-                        "ingots and materials still get extra.")
-                    .translation(KEY + "bossUnstackables").define("bossUnstackables", false);
+            this.bossUniqueLimit = !bossOption ? null
+                : b.comment("Most copies of each unstackable item (weapons, trophies, eggs, music discs) a boss can drop from one kill,",
+                        "counting what it drops by itself. 1 means luck never adds a second one. Stackable drops like ingots and",
+                        "materials aren't limited. Bosses are the mobs in the c:bosses and betterluck:bosses tags.")
+                    .translation(KEY + "bossUniqueLimit").defineInRange("bossUniqueLimit", 2, 1, 64);
             this.anyContainer = !containerOption ? null
                 : b.comment("Also count any loot a player gets by opening a container (or breaking a decorated pot), whatever the",
                         "loot table is called. Covers structure mods that keep their chest loot outside a chests/ folder. Off: only",
@@ -336,6 +423,12 @@ public final class BLConfig
             true, 2, 1, 0.25, 8);
         SPAWNERS = new LootProfile(b, "spawners", "Rewards a trial spawner throws out when you beat it, in vanilla trial chambers or any mod's. Each player's reward uses that player's luck. Extra rolls never add trial keys or ominous trial keys.",
             true, 2, 1, 0.5, 8);
+        BARTERING = new LootProfile(b, "bartering", "Bartering with piglins and Alex's Caves' Deep Ones, with the luck of whoever paid. Gold from dispensers and hoppers barters as usual.",
+            true, 2, 1, 0.1, 8);
+        BOXES = new LootProfile(b, "boxes", "Loot boxes you open by hand and treasure balloons: Aquaculture's box, lockbox, treasure chest and fished-up Neptune's Bounty, and the Treasure Balloons mod.",
+            true, 2, 1, 0.5, 8);
+        POTS = new LootProfile(b, "pots", "Modded pots a player breaks for the loot inside: Supplementaries urns, Better Archeology's loot vases and The Beyond's amphoras. Never with Silk Touch. Vanilla decorated pots use the chests settings.",
+            true, 2, 1, 0.5, 4);
         b.comment("Luck can raise one enchantment on enchanted loot by a level.").translation(KEY + "enchantUpgrade").push("enchantUpgrade");
         ENCHANT_UPGRADE_ENABLED = b.comment("Apply to all enchanted loot (Locks Reforged loot has its own switch below).")
             .translation(KEY + "enabled").define("enabled", false);
@@ -640,8 +733,180 @@ public final class BLConfig
 
         b.comment("The Frozen Dominion compat. Only does anything when it is installed. Extra rolls never add the citadel's keys",
             "(they open its gates, chambers and Chained Coffers one at a time), and extra rolls on its bosses and other citadel",
-            "mobs never add unstackable items, as with any boss.").translation(KEY + "frozenDominion").push("frozenDominion");
+            "mobs keep to bossUniqueLimit, as with any boss.").translation(KEY + "frozenDominion").push("frozenDominion");
         FROZEN_DOMINION_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        FROZEN_WEDDING_WELL = b.comment("The Wedding Well: luck may draw your prize twice and keep the rarer one (bad luck keeps the commoner one). Each",
+                "prize still comes only once.")
+            .translation(KEY + "weddingWell").define("weddingWell", true);
+        FROZEN_WELL_PER_LUCK = b.comment("Chance per luck point of the second draw.")
+            .translation(KEY + "wellPerLuck").defineInRange("wellPerLuck", 0.05, 0.0, 1.0);
+        FROZEN_WELL_MAX = b.comment("Highest chance.")
+            .translation(KEY + "wellMax").defineInRange("wellMax", 0.5, 0.0, 1.0);
+        FROZEN_EVERFROST = b.comment("Everfrost armour drops from Frostbound Sentinels more often.")
+            .translation(KEY + "everfrostArmour").define("everfrostArmour", true);
+        FROZEN_EVERFROST_PER_LUCK = b.comment("How much more likely it gets per luck point (0.1 = 10% more likely).")
+            .translation(KEY + "everfrostPerLuck").defineInRange("everfrostPerLuck", 0.1, 0.0, 10.0);
+        FROZEN_EVERFROST_MAX = b.comment("Most luck can add (1.0 = twice as likely).")
+            .translation(KEY + "everfrostMax").defineInRange("everfrostMax", 1.0, 0.0, 10.0);
+        b.pop();
+
+        b.comment("The Echoes of Horizon compat. Only does anything when it is installed. Karkinos, Heracorn and The Burning One count",
+            "as bosses, and extra rolls never add Void Keys or boss eggs.").translation(KEY + "echoesOfHorizon").push("echoesOfHorizon");
+        ECHOES_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        ECHOES_CRAB_TRAP = b.comment("Emptying a crab trap brings up a Triton more often.")
+            .translation(KEY + "crabTrap").define("crabTrap", true);
+        ECHOES_TRITON_PER_LUCK = b.comment("Chance per luck point of another try at the Triton.")
+            .translation(KEY + "tritonPerLuck").defineInRange("tritonPerLuck", 0.1, 0.0, 1.0);
+        ECHOES_TRITON_MAX = b.comment("Highest chance (1.0 = always another try, so about twice as many Tritons).")
+            .translation(KEY + "tritonMax").defineInRange("tritonMax", 1.0, 0.0, 1.0);
+        b.pop();
+
+        b.comment("The Re-Cased compat. Only does anything when Re-Cased is installed. Each item on a loot case's reel may be rolled",
+            "twice, keeping the rarer one (bad luck keeps the commoner one).").translation(KEY + "recased").push("recased");
+        RECASED_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        RECASED_PER_LUCK = b.comment("Chance per luck point of the second roll.").translation(KEY + "reelPerLuck").defineInRange("reelPerLuck", 0.05, 0.0, 1.0);
+        RECASED_MAX = b.comment("Highest chance.").translation(KEY + "reelMax").defineInRange("reelMax", 0.5, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Arkane Domains compat. Only does anything when it is installed. Its bosses and jars roll each drop by a set chance;",
+            "luck makes each one likelier but never adds a second copy.")
+            .translation(KEY + "arkaneDomains").push("arkaneDomains");
+        ARKANE_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        ARKANE_BOSSES = b.comment("The Cursed Pharaoh, Dark Shaman, Savage Druid and Warlock, when a player gets the kill.")
+            .translation(KEY + "bossRelics").define("bossRelics", true);
+        ARKANE_JARS = b.comment("Ancient jars, seed jars and ancient amphoras you break.")
+            .translation(KEY + "jars").define("jars", true);
+        ARKANE_DROP_PER_LUCK = b.comment("How much more likely each drop gets per luck point (0.05 = 5% more likely).")
+            .translation(KEY + "dropPerLuck").defineInRange("dropPerLuck", 0.05, 0.0, 10.0);
+        ARKANE_DROP_MAX = b.comment("Most luck can add (0.5 = half again as likely).")
+            .translation(KEY + "dropMax").defineInRange("dropMax", 0.5, 0.0, 10.0);
+        b.pop();
+
+        b.comment("The Sift compat. Only does anything when it is installed. Bartering with a Singer for a Soul Block can give extra",
+            "rewards, with the same odds as piglins ([loot.bartering]).")
+            .translation(KEY + "theSift").push("theSift");
+        SIFT_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        b.pop();
+
+        b.comment("Wan's Ancient Beasts compat. Only does anything when it is installed. Brushing suspicious ice can turn up a second",
+            "find, with the [archaeology] odds.")
+            .translation(KEY + "wanAncientBeasts").push("wanAncientBeasts");
+        WAB_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        b.pop();
+
+        b.comment("Dwarf's Tyranny compat. Only does anything when it is installed. Cracking a Resonant Geode gives an epic gem 10% of the",
+            "time and a rare one 30%; luck makes both likelier.")
+            .translation(KEY + "dwarfsTyranny").push("dwarfsTyranny");
+        DWARFS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        DWARFS_GEM_PER_LUCK = b.comment("How much more likely the better gems get per luck point (0.05 = 5% more likely).")
+            .translation(KEY + "gemPerLuck").defineInRange("gemPerLuck", 0.05, 0.0, 10.0);
+        DWARFS_GEM_MAX = b.comment("Most luck can add (0.5 = half again as likely).")
+            .translation(KEY + "gemMax").defineInRange("gemMax", 0.5, 0.0, 10.0);
+        DWARFS_REQUESTS = b.comment("Luck also counts when you bring a dwarf the gem it asked for: a chance of a reward meant for a better gem, and",
+            "an amount closer to the highest. Bad luck does the opposite.")
+            .translation(KEY + "gemRequests").define("gemRequests", true);
+        DWARFS_REQUEST_PER_LUCK = b.comment("Per luck point: the chance of the better reward, and how far the amount moves (0.05 = 5%).")
+            .translation(KEY + "requestPerLuck").defineInRange("requestPerLuck", 0.05, 0.0, 1.0);
+        DWARFS_REQUEST_MAX = b.comment("The most that can reach.")
+            .translation(KEY + "requestMax").defineInRange("requestMax", 0.5, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Jaden's Nether Expansion compat. Only does anything when it is installed. Loot that appears in a Brazier Chest when you",
+            "light it gets chest luck.")
+            .translation(KEY + "netherExpansion").push("netherExpansion");
+        NETHEREXP_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        b.pop();
+
+        b.comment("Gateway of Doom compat. Only does anything when it is installed. The luck of the player who opened the gateway counts,",
+            "if they are online when it pays out. Rewards stay within the limits set in the gateway's own config.")
+            .translation(KEY + "gatewayOfDoom").push("gatewayOfDoom");
+        GATEWAY_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        GATEWAY_REWARD_PER_LUCK = b.comment("Per luck point: how much likelier a chance reward gets, and how far each amount moves towards its highest (0.05 = 5%).",
+                "For gateways that draw random rewards: the chance of one more draw.")
+            .translation(KEY + "rewardPerLuck").defineInRange("rewardPerLuck", 0.05, 0.0, 1.0);
+        GATEWAY_REWARD_MAX = b.comment("Highest value of each.")
+            .translation(KEY + "rewardMax").defineInRange("rewardMax", 0.5, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Incursions compat. Only does anything when it is installed. Victory loot gets extra rolls with the [loot.boxes] odds. When",
+            "every player nearby gets a payout, each one uses that player's luck; a shared payout uses the luckiest player nearby.")
+            .translation(KEY + "incursions").push("incursions");
+        INCURSIONS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        b.pop();
+
+        b.comment("Ancient Remnants compat. Only does anything when it is installed. Mobs you fight drop Research Scraps more often",
+            "(normally 1 in 500).")
+            .translation(KEY + "ancientRemnants").push("ancientRemnants");
+        REMNANTS_ENABLED = b.translation(KEY + "enabled").define("enabled", true);
+        REMNANTS_SCRAP_PER_LUCK = b.comment("How much more likely a scrap gets per luck point (0.1 = 10% more likely).")
+            .translation(KEY + "scrapPerLuck").defineInRange("scrapPerLuck", 0.1, 0.0, 10.0);
+        REMNANTS_SCRAP_MAX = b.comment("Most luck can add (1.0 = twice as likely).")
+            .translation(KEY + "scrapMax").defineInRange("scrapMax", 1.0, 0.0, 10.0);
+        b.pop();
+
+        b.comment("Aquaculture compat. Only does anything when it is installed. Its boxes use [loot.boxes].")
+            .translation(KEY + "aquaculture").push("aquaculture");
+        AQUA_DOUBLE_HOOK = b.comment("A rod with a double hook catches two at once more often.")
+            .translation(KEY + "doubleHook").define("doubleHook", true);
+        AQUA_DOUBLE_HOOK_PER_LUCK = b.comment("How much more likely a double catch gets per luck point (0.05 = 5% more likely).")
+            .translation(KEY + "doubleHookPerLuck").defineInRange("doubleHookPerLuck", 0.05, 0.0, 10.0);
+        AQUA_DOUBLE_HOOK_MAX = b.comment("Most luck can add (0.5 = half again as likely).")
+            .translation(KEY + "doubleHookMax").defineInRange("doubleHookMax", 0.5, 0.0, 10.0);
+        b.pop();
+
+        b.comment("Kingdoms: Villager Retaliation compat. Only does anything when it is installed. Its quest rewards use [loot.quests].")
+            .translation(KEY + "villagerRetaliation").push("villagerRetaliation");
+        VR_GIFTS = b.comment("Gifts from villagers who think highly of you get bigger. Single items like a shield or a sword stay single.")
+            .translation(KEY + "gifts").define("gifts", true);
+        VR_GIFT_PER_LUCK = b.comment("Share added to a gift per luck point (0.05 = 5% more).")
+            .translation(KEY + "giftPerLuck").defineInRange("giftPerLuck", 0.05, 0.0, 10.0);
+        VR_GIFT_MAX = b.comment("Most extra (0.5 = up to 50% more).")
+            .translation(KEY + "giftMax").defineInRange("giftMax", 0.5, 0.0, 10.0);
+        VR_RARE_TRADES = b.comment("Rare skill trades turn up more often when a villager or wandering trader works out new trades. The luck of whoever",
+                "is trading counts, or else of the nearest player within 16 blocks.")
+            .translation(KEY + "rareTrades").define("rareTrades", true);
+        VR_TRADE_PER_LUCK = b.comment("Chance per luck point of another try at each rare trade.")
+            .translation(KEY + "tradePerLuck").defineInRange("tradePerLuck", 0.05, 0.0, 1.0);
+        VR_TRADE_MAX = b.comment("Highest chance.")
+            .translation(KEY + "tradeMax").defineInRange("tradeMax", 0.5, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Taming pets from other mods. Each switch only does anything when its mod is installed.")
+            .translation(KEY + "taming").push("taming");
+        TAMING = Map.ofEntries(
+            pet(b, "courier_owls", "courierOwls", "Courier Owls."),
+            pet(b, "goblins_tyranny", "glitterons", "Glitterons (Goblin's Tyranny)."),
+            pet(b, "frozen_dominion", "winterOwls", "Winter Owls (The Frozen Dominion)."),
+            pet(b, "eoh", "echoesPets", "Axol Whales, Dracopouiks and Rhoats (Echoes of Horizon)."),
+            pet(b, "alexscaves", "alexsCavesPets", "Candicorns, Raycats, Subterranodons, Tremorsauruses and Tremorzillas (Alex's Caves)."),
+            pet(b, "the_sift", "blubs", "Blubs (The Sift)."),
+            pet(b, "wan_ancient_beasts", "ancientBeasts", "Gliders and Soarers (Wan's Ancient Beasts)."),
+            pet(b, "legendary_monsters", "legendaryPets", "Skeloraptors, Guards and Knights (Legendary Monsters)."),
+            pet(b, "arkane_domains", "reanimated", "Reanimated (Arkane Domains)."),
+            pet(b, "mutated_items", "fireFoxes", "Fire Foxes (Mutated Items)."),
+            pet(b, "sweety_archaeology", "spiderSpirits", "Spider Spirits (Sweety's Archaeology)."),
+            pet(b, "the_great_outdoors", "newts", "Newts (The Great Outdoors)."));
+        TAMING_PER_LUCK = b.comment("Chance per luck point that a failed try works anyway. Bad luck makes a good try fail instead.")
+            .translation(KEY + "tamingPerLuck").defineInRange("tamingPerLuck", 0.03, 0.0, 1.0);
+        TAMING_MAX = b.comment("Highest chance.")
+            .translation(KEY + "tamingMax").defineInRange("tamingMax", 0.3, 0.0, 1.0);
+        b.pop();
+
+        b.comment("Apothic Attributes compat (the Apotheosis mods). Only does anything when it is installed. Luck changes the rolls",
+            "themselves, so it doesn't show on the attribute screen. Bad luck takes the same amount away.")
+            .translation(KEY + "apothicAttributes").push("apothicAttributes");
+        APOTHIC_CRITS = b.comment("Luck adds to your critical hit chance.")
+            .translation(KEY + "luckyCrits").define("luckyCrits", true);
+        APOTHIC_CRIT_PER_LUCK = b.comment("Critical hit chance added per luck point (0.01 = +1%).")
+            .translation(KEY + "critChancePerLuck").defineInRange("critChancePerLuck", 0.01, 0.0, 1.0);
+        APOTHIC_CRIT_MAX = b.comment("Most crit chance luck can add.")
+            .translation(KEY + "critChanceMax").defineInRange("critChanceMax", 0.1, 0.0, 1.0);
+        APOTHIC_DODGES = b.comment("Luck adds to your dodge chance.")
+            .translation(KEY + "luckyDodges").define("luckyDodges", true);
+        APOTHIC_DODGE_PER_LUCK = b.comment("Dodge chance added per luck point (0.005 = +0.5%).")
+            .translation(KEY + "dodgeChancePerLuck").defineInRange("dodgeChancePerLuck", 0.005, 0.0, 1.0);
+        APOTHIC_DODGE_MAX = b.comment("Most dodge chance luck can add.")
+            .translation(KEY + "dodgeChanceMax").defineInRange("dodgeChanceMax", 0.05, 0.0, 1.0);
         b.pop();
 
         b.translation(KEY + "debug").push("debug");
@@ -684,6 +949,10 @@ public final class BLConfig
     private static final Set<String> FROZEN_DOMINION_KEYS = Set.of("descent_key", "guard_key", "crypt_key", "throne_key", "cell_key",
         "spare_cell_key", "court_key", "ancestors_signet", "chamber_key", "archive_key", "storm_key", "shaft_key", "shackle_key", "last_key",
         "seal_core");
+    private static final Set<String> ECHOES_UNIQUES = Set.of("void_key", "boss_egg_karkinos", "boss_egg_heracorn", "boss_egg_burning");
+    private static final TagKey<EntityType<?>> MORE_BOSSES =
+        TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("betterluck", "bosses"));
+    private static final Set<String> ECHOES_BOSSES = Set.of("karkinos", "heracorn", "the_burning_one");
 
     public static boolean isBlacklisted(Item item)
     {
@@ -691,6 +960,12 @@ public final class BLConfig
         {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
             if (id.getNamespace().equals("frozen_dominion") && FROZEN_DOMINION_KEYS.contains(id.getPath()))
+                return true;
+        }
+        if (ECHOES_ENABLED.get())
+        {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (id.getNamespace().equals("eoh") && ECHOES_UNIQUES.contains(id.getPath()))
                 return true;
         }
         List<? extends String> src = LOOT_BLACKLISTED_ITEMS.get();
@@ -708,12 +983,20 @@ public final class BLConfig
         return cachedItems.contains(item);
     }
 
+    private static Map.Entry<String, ModConfigSpec.BooleanValue> pet(ModConfigSpec.Builder b, String mod, String key, String comment)
+    {
+        return Map.entry(mod, b.comment(comment).translation(KEY + key).define(key, true));
+    }
+
     public static boolean isBoss(EntityType<?> type)
     {
-        if (type.is(Tags.EntityTypes.BOSSES))
+        if (type.is(Tags.EntityTypes.BOSSES) || type.is(MORE_BOSSES))
             return true;
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        if (id.getNamespace().equals("eoh"))
+            return ECHOES_ENABLED.get() && ECHOES_BOSSES.contains(id.getPath());
         // The Frozen Dominion keeps its bosses in its own tag, and its court's keepers carry one-of-a-kind items too.
-        return FROZEN_DOMINION_ENABLED.get() && BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals("frozen_dominion");
+        return FROZEN_DOMINION_ENABLED.get() && id.getNamespace().equals("frozen_dominion");
     }
 
     public static boolean isTableBlacklisted(ResourceLocation table)
